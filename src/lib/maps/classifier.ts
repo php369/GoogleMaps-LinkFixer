@@ -77,7 +77,7 @@ export function isValidPathOnMapsSubdomain(url: URL): boolean {
  */
 export function isLegacyGooGlMapsPath(url: URL): boolean {
   const path = url.pathname;
-  return /^\/maps\/[A-Za-z0-9_-]{2,}$/.test(path);
+  return /^\/maps\/[A-Za-z0-9_-]{2,}\/?$/.test(path);
 }
 
 /**
@@ -85,7 +85,7 @@ export function isLegacyGooGlMapsPath(url: URL): boolean {
  */
 export function isValidShortMapsPath(url: URL): boolean {
   const path = url.pathname;
-  return /^\/[A-Za-z0-9_-]{2,}$/.test(path);
+  return /^\/[A-Za-z0-9_-]{2,}\/?$/.test(path);
 }
 
 /**

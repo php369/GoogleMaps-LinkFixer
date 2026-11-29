@@ -366,6 +366,33 @@ export function inspectMapsDestinationDetailed(
     };
   }
 
+  if (mapAction === "map") {
+    if (llCheck.kind === "valid") {
+      return {
+        ok: true,
+        extracted: {
+          type: "coordinates",
+          verificationStatus: "verified",
+          placeVerificationNote: VERIFIED_STRUCTURE_NOTE,
+          coordinates: { lat: llCheck.lat, lng: llCheck.lng },
+          strippedTrackingParams: [],
+        },
+      };
+    }
+    if (params.get("api") === "1") {
+      return {
+        ok: true,
+        extracted: {
+          type: "other",
+          verificationStatus: "incomplete",
+          placeVerificationNote: INCOMPLETE_INTERFACE_NOTE,
+          strippedTrackingParams: [],
+        },
+      };
+    }
+    return { ok: false, reason: "missing_destination" };
+  }
+
   if (lowerPath.startsWith("/maps/d/") && mid) {
     return {
       ok: true,

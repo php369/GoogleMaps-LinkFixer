@@ -451,6 +451,46 @@ describe("URL Resolution Pipeline (Full & Short Links)", () => {
     }
   });
 
+  it("handles iOS share-sheet query params, trailing slashes, UTF-8 place names, and map_action=map", async () => {
+    // maps.app.goo.gl with ?g_st=ic and trailing slash
+    expect(
+      classifySubmittedInput("https://maps.app.goo.gl/AbCdEf123?g_st=ic").ok
+    ).toBe(true);
+    expect(
+      classifySubmittedInput("https://maps.app.goo.gl/AbCdEf123/").ok
+    ).toBe(true);
+    expect(
+      classifySubmittedInput("https://goo.gl/maps/Legacy123/").ok
+    ).toBe(true);
+
+    // UTF-8 place name
+    const utf8Place = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/place/東京タワー/@35.6585805,139.7454329,17z"
+    );
+    expect(utf8Place.success).toBe(true);
+    if (utf8Place.success) {
+      expect(utf8Place.extracted.placeName).toBe("東京タワー");
+    }
+
+    // map_action=map complete and incomplete
+    const mapActionComplete = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/@?api=1&map_action=map&center=37.7749,-122.4194&zoom=15"
+    );
+    expect(mapActionComplete.success).toBe(true);
+    if (mapActionComplete.success) {
+      expect(mapActionComplete.destinationType).toBe("coordinates");
+      expect(mapActionComplete.verificationStatus).toBe("verified");
+    }
+
+    const mapActionIncomplete = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/@?api=1&map_action=map"
+    );
+    expect(mapActionIncomplete.success).toBe(true);
+    if (mapActionIncomplete.success) {
+      expect(mapActionIncomplete.verificationStatus).toBe("incomplete");
+    }
+  });
+
   it("handles relative redirects cleanly within Google Maps domains", async () => {
     const fetcher = mockFetcher((_url, idx) => {
       if (idx === 0) {
