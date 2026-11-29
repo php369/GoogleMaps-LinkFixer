@@ -1,0 +1,36 @@
+{
+  "name": "mapfix",
+  "version": "1.0.0",
+  "description": "Open-source Google Maps link resolver and converter that turns problematic maps.app.goo.gl short links into clean, direct, shareable Google Maps URLs.",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:integration": "RUN_LIVE_INTEGRATION=1 vitest run tests/integration"
+  },
+  "dependencies": {
+    "lucide-react": "^1.83.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.4.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
