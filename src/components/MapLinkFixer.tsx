@@ -204,7 +204,8 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
       const textarea = document.createElement("textarea");
       textarea.value = result.directUrl;
       textarea.setAttribute("readonly", "");
-      textarea.style.position = "absolute";
+      textarea.style.position = "fixed";
+      textarea.style.top = "0";
       textarea.style.left = "-9999px";
       document.body.appendChild(textarea);
       textarea.select();

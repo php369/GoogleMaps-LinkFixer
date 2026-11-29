@@ -34,10 +34,6 @@
   --grid-line: rgba(255, 255, 255, 0.035);
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
@@ -80,9 +76,6 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {
