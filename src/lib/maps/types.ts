@@ -18,8 +18,11 @@ export type DestinationType =
 
 export type DestinationVerificationStatus =
   | "verified"
-  | "partial"
+  | "accepted_unverified"
+  | "incomplete"
   | "unverified";
+
+export type ResolutionKind = "resolved" | "direct";
 
 export type ErrorCode =
   | "INVALID_URL"
@@ -43,6 +46,7 @@ export interface ExtractedDestination {
   placeVerificationNote: string;
   placeId?: string;
   cid?: string;
+  ftid?: string;
   coordinates?: {
     lat: number;
     lng: number;
@@ -81,6 +85,7 @@ export interface FixSuccessResult {
     InputClassification,
     "VALID_SHORT_MAPS_URL" | "VALID_FULL_MAPS_URL" | "VALID_LEGACY_MAPS_URL"
   >;
+  resolutionKind: ResolutionKind;
   originalUrl: string;
   resolvedUrl: string;
   directUrl: string;

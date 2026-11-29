@@ -6,11 +6,14 @@ import type {
   ExtractedDestination,
 } from "./types";
 
-const PLACE_VERIFICATION_NOTE =
-  "URL destination structure verified. Real-world place existence is not independently verified without Google Places API access.";
+const VERIFIED_STRUCTURE_NOTE =
+  "Destination identifiers extracted from URL. Real-world place existence is not checked against the Google Places API.";
 
-const PARTIAL_VERIFICATION_NOTE =
-  "Valid Google Maps URL structure detected, but destination details are partial or ambiguous. Original destination preserved without alteration.";
+const ACCEPTED_UNVERIFIED_NOTE =
+  "Valid Google Maps URL accepted without alteration, but it lacks a unique Place ID or verified coordinates.";
+
+const INCOMPLETE_INTERFACE_NOTE =
+  "Valid Google Maps interface URL, but specific origin, destination, or query parameters are missing.";
 
 const COORD_PAIR_REGEX = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/;
 const LOC_COORD_PAIR_REGEX = /^loc:(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/i;
@@ -31,35 +34,50 @@ export function isValidLongitude(lng: number): boolean {
   return Number.isFinite(lng) && lng >= -180 && lng <= 180;
 }
 
-function parseCoordinatePair(
-  raw: string | null
-): { lat: number; lng: number } | undefined {
-  if (!raw) return undefined;
+export type CoordinateParseResult =
+  | { kind: "valid"; lat: number; lng: number }
+  | { kind: "out_of_range" }
+  | { kind: "not_coords" };
+
+function inspectCoordinatePair(raw: string | null): CoordinateParseResult {
+  if (!raw) return { kind: "not_coords" };
   const trimmed = raw.trim();
   const match =
     COORD_PAIR_REGEX.exec(trimmed) ?? LOC_COORD_PAIR_REGEX.exec(trimmed);
-  if (!match) return undefined;
+  if (!match) return { kind: "not_coords" };
 
   const lat = Number(match[1]);
   const lng = Number(match[2]);
   if (!isValidLatitude(lat) || !isValidLongitude(lng)) {
-    return undefined;
+    return { kind: "out_of_range" };
   }
-  return { lat, lng };
+  return { kind: "valid", lat, lng };
+}
+
+function extractDataBlob(url: URL): string {
+  const queryData = url.searchParams.get("data");
+  if (queryData) return queryData;
+  const segments = url.pathname.split("/");
+  const pathData = segments.find((s) => s.startsWith("data="));
+  return pathData ? pathData.slice("data=".length) : "";
 }
 
 function extractCoordinatesFromPathOrData(
   url: URL
-): { lat: number; lng: number; zoom?: number; isPinned: boolean } | undefined {
-  const dataParam = url.searchParams.get("data");
+):
+  | { kind: "valid"; lat: number; lng: number; zoom?: number; isPinned: boolean }
+  | { kind: "out_of_range" }
+  | { kind: "none" } {
+  const dataParam = extractDataBlob(url);
   if (dataParam) {
     const dataMatch = DATA_COORDS_REGEX.exec(dataParam);
     if (dataMatch) {
       const lat = Number(dataMatch[1]);
       const lng = Number(dataMatch[2]);
-      if (isValidLatitude(lat) && isValidLongitude(lng)) {
-        return { lat, lng, isPinned: true };
+      if (!isValidLatitude(lat) || !isValidLongitude(lng)) {
+        return { kind: "out_of_range" };
       }
+      return { kind: "valid", lat, lng, isPinned: true };
     }
   }
 
@@ -67,18 +85,21 @@ function extractCoordinatesFromPathOrData(
   if (atMatch) {
     const lat = Number(atMatch[1]);
     const lng = Number(atMatch[2]);
-    if (isValidLatitude(lat) && isValidLongitude(lng)) {
-      const zoomVal = atMatch[3] ? Number(atMatch[3]) : undefined;
-      return {
-        lat,
-        lng,
-        zoom: zoomVal !== undefined && Number.isFinite(zoomVal) ? zoomVal : undefined,
-        isPinned: false,
-      };
+    if (!isValidLatitude(lat) || !isValidLongitude(lng)) {
+      return { kind: "out_of_range" };
     }
+    const zoomVal = atMatch[3] ? Number(atMatch[3]) : undefined;
+    return {
+      kind: "valid",
+      lat,
+      lng,
+      zoom:
+        zoomVal !== undefined && Number.isFinite(zoomVal) ? zoomVal : undefined,
+      isPinned: false,
+    };
   }
 
-  return undefined;
+  return { kind: "none" };
 }
 
 function safeDecode(segment: string): string {
@@ -89,25 +110,58 @@ function safeDecode(segment: string): string {
   }
 }
 
+export type DestinationInspectionResult =
+  | { ok: true; extracted: ExtractedDestination }
+  | { ok: false; reason: "invalid_coordinates" | "missing_destination" };
+
 /**
- * Stages 7 & 8: Validates that a Google Maps URL contains a genuine destination
- * (not merely a blank Maps homepage or locale-only URL) and extracts structured semantics.
+ * Stages 7 & 8: Validates that a Google Maps URL contains a genuine Maps route,
+ * interface, or destination, rejects out-of-range coordinate pairs, and distinguishes
+ * identifiable destinations from accepted-unverified and incomplete interface links.
  */
-export function inspectMapsDestination(url: URL): ExtractedDestination | null {
+export function inspectMapsDestinationDetailed(
+  url: URL
+): DestinationInspectionResult {
   const hostname = normalizeHostname(url.hostname);
   if (
     hostname !== "google.com" &&
     hostname !== "www.google.com" &&
     hostname !== "maps.google.com"
   ) {
-    return null;
+    return { ok: false, reason: "missing_destination" };
   }
 
   const pathname = url.pathname;
   const lowerPath = pathname.toLowerCase();
   const params = url.searchParams;
 
-  // Extract identifiers that may appear across multiple URL styles
+  // Reject out-of-range coordinates explicitly before falling back to text parsing
+  const pathDataCoords = extractCoordinatesFromPathOrData(url);
+  if (pathDataCoords.kind === "out_of_range") {
+    return { ok: false, reason: "invalid_coordinates" };
+  }
+
+  const qParam = params.get("q");
+  const queryParam = params.get("query");
+  const llRaw = params.get("ll") ?? params.get("center");
+  const viewpointRaw = params.get("viewpoint");
+
+  const qCheck = inspectCoordinatePair(qParam);
+  const queryCheck = inspectCoordinatePair(queryParam);
+  const llCheck = inspectCoordinatePair(llRaw);
+  const viewpointCheck = inspectCoordinatePair(viewpointRaw);
+
+  if (
+    qCheck.kind === "out_of_range" ||
+    queryCheck.kind === "out_of_range" ||
+    llCheck.kind === "out_of_range" ||
+    viewpointCheck.kind === "out_of_range" ||
+    (llRaw !== null && llCheck.kind === "not_coords") ||
+    (viewpointRaw !== null && viewpointCheck.kind === "not_coords")
+  ) {
+    return { ok: false, reason: "invalid_coordinates" };
+  }
+
   const queryPlaceId =
     params.get("query_place_id") ?? params.get("place_id") ?? undefined;
   const validPlaceIdParam =
@@ -115,7 +169,7 @@ export function inspectMapsDestination(url: URL): ExtractedDestination | null {
       ? queryPlaceId
       : undefined;
 
-  const dataParam = params.get("data") ?? "";
+  const dataParam = extractDataBlob(url);
   const dataPlaceIdMatch = DATA_PLACE_ID_REGEX.exec(dataParam);
   const dataFtidMatch = DATA_FTID_REGEX.exec(dataParam);
 
@@ -128,24 +182,24 @@ export function inspectMapsDestination(url: URL): ExtractedDestination | null {
       : dataFtidMatch?.[1];
 
   const placeId = validPlaceIdParam ?? dataPlaceIdMatch?.[1];
-  const pathOrDataCoords = extractCoordinatesFromPathOrData(url);
-  const qParam = params.get("q");
-  const queryParam = params.get("query");
-  const llParam = params.get("ll") ?? params.get("center");
-  const qCoords = parseCoordinatePair(qParam);
-  const queryCoords = parseCoordinatePair(queryParam);
-  const llCoords = parseCoordinatePair(llParam);
 
   const coordinates =
-    pathOrDataCoords !== undefined
+    pathDataCoords.kind === "valid"
       ? {
-          lat: pathOrDataCoords.lat,
-          lng: pathOrDataCoords.lng,
-          zoom: pathOrDataCoords.zoom,
+          lat: pathDataCoords.lat,
+          lng: pathDataCoords.lng,
+          zoom: pathDataCoords.zoom,
         }
-      : qCoords ?? queryCoords ?? llCoords;
+      : qCheck.kind === "valid"
+        ? { lat: qCheck.lat, lng: qCheck.lng }
+        : queryCheck.kind === "valid"
+          ? { lat: queryCheck.lat, lng: queryCheck.lng }
+          : llCheck.kind === "valid"
+            ? { lat: llCheck.lat, lng: llCheck.lng }
+            : undefined;
 
-  // 1. Directions URLs (/maps/dir/... or saddr/daddr or origin/destination)
+  // 1. Directions URLs (/maps/dir or /maps/dir/...)
+  // Supports both full routes and incomplete directions interface URLs like /maps/dir/?api=1
   const originParam = params.get("origin") ?? params.get("saddr") ?? undefined;
   const destParam =
     params.get("destination") ?? params.get("daddr") ?? undefined;
@@ -156,7 +210,9 @@ export function inspectMapsDestination(url: URL): ExtractedDestination | null {
     const rest = pathname.slice("/maps/dir".length).replace(/^\/+/, "");
     const rawSegments = rest
       .split("/")
-      .filter((s) => s.length > 0 && !s.startsWith("@") && !s.startsWith("data="));
+      .filter(
+        (s) => s.length > 0 && !s.startsWith("@") && !s.startsWith("data=")
+      );
 
     const pathOrigin =
       rawSegments.length >= 2 ? safeDecode(rawSegments[0]!) : undefined;
@@ -167,79 +223,99 @@ export function inspectMapsDestination(url: URL): ExtractedDestination | null {
           ? safeDecode(rawSegments[0]!)
           : undefined;
 
-    const origin = originParam ?? pathOrigin;
-    const destination = destParam ?? pathDest;
-
-    if (!destination && !origin && !coordinates) {
-      return null;
-    }
+    const origin = originParam?.trim() || pathOrigin;
+    const destination = destParam?.trim() || pathDest;
 
     const status: DestinationVerificationStatus = destination
       ? "verified"
-      : "partial";
+      : "incomplete";
 
     return {
-      type: "directions",
-      verificationStatus: status,
-      placeVerificationNote:
-        status === "verified"
-          ? PLACE_VERIFICATION_NOTE
-          : PARTIAL_VERIFICATION_NOTE,
-      placeId,
-      cid: validCid,
-      coordinates,
-      directions: {
-        origin,
-        destination,
-        travelMode,
+      ok: true,
+      extracted: {
+        type: "directions",
+        verificationStatus: status,
+        placeVerificationNote:
+          status === "verified"
+            ? VERIFIED_STRUCTURE_NOTE
+            : INCOMPLETE_INTERFACE_NOTE,
+        placeId,
+        cid: validCid,
+        ftid: validFtid,
+        coordinates,
+        directions: {
+          origin,
+          destination,
+          travelMode,
+        },
+        strippedTrackingParams: [],
       },
-      strippedTrackingParams: [],
     };
   }
 
-  if (destParam || (originParam && destParam)) {
+  if (destParam || originParam) {
+    const status: DestinationVerificationStatus = destParam
+      ? "verified"
+      : "incomplete";
     return {
-      type: "directions",
-      verificationStatus: destParam ? "verified" : "partial",
-      placeVerificationNote: destParam
-        ? PLACE_VERIFICATION_NOTE
-        : PARTIAL_VERIFICATION_NOTE,
-      placeId,
-      cid: validCid,
-      coordinates,
-      directions: {
-        origin: originParam,
-        destination: destParam,
-        travelMode,
+      ok: true,
+      extracted: {
+        type: "directions",
+        verificationStatus: status,
+        placeVerificationNote:
+          status === "verified"
+            ? VERIFIED_STRUCTURE_NOTE
+            : INCOMPLETE_INTERFACE_NOTE,
+        placeId,
+        cid: validCid,
+        ftid: validFtid,
+        coordinates,
+        directions: {
+          origin: originParam,
+          destination: destParam,
+          travelMode,
+        },
+        strippedTrackingParams: [],
       },
-      strippedTrackingParams: [],
     };
   }
 
-  // 2. Street View / Panorama / My Maps / Other explicit Maps modes
+  // 2. Street View / Panorama / My Maps
   const mapAction = params.get("map_action");
   const pano = params.get("pano");
-  const viewpoint = parseCoordinatePair(params.get("viewpoint"));
   const mid = params.get("mid");
 
-  if (mapAction === "pano" || pano || viewpoint) {
-    const panoCoords = viewpoint ?? coordinates;
-    if (!pano && !panoCoords) return null;
+  if (mapAction === "pano" || pano || viewpointCheck.kind === "valid") {
+    const panoCoords =
+      viewpointCheck.kind === "valid"
+        ? { lat: viewpointCheck.lat, lng: viewpointCheck.lng }
+        : coordinates;
+    const status: DestinationVerificationStatus =
+      pano || panoCoords ? "verified" : "incomplete";
     return {
-      type: "other",
-      verificationStatus: pano || panoCoords ? "verified" : "partial",
-      placeVerificationNote: PLACE_VERIFICATION_NOTE,
-      coordinates: panoCoords,
-      strippedTrackingParams: [],
+      ok: true,
+      extracted: {
+        type: "other",
+        verificationStatus: status,
+        placeVerificationNote:
+          status === "verified"
+            ? VERIFIED_STRUCTURE_NOTE
+            : INCOMPLETE_INTERFACE_NOTE,
+        coordinates: panoCoords,
+        strippedTrackingParams: [],
+      },
     };
   }
 
   if (lowerPath.startsWith("/maps/d/") && mid) {
     return {
-      type: "other",
-      verificationStatus: "verified",
-      placeVerificationNote: PLACE_VERIFICATION_NOTE,
-      strippedTrackingParams: [],
+      ok: true,
+      extracted: {
+        type: "other",
+        verificationStatus: "verified",
+        placeVerificationNote: VERIFIED_STRUCTURE_NOTE,
+        strippedTrackingParams: [],
+      },
     };
   }
 
@@ -248,52 +324,91 @@ export function inspectMapsDestination(url: URL): ExtractedDestination | null {
     const rest = pathname.slice("/maps/place".length).replace(/^\/+/, "");
     const firstSegment = rest.split("/")[0] ?? "";
     const decodedSegment =
-      firstSegment && !firstSegment.startsWith("@") && !firstSegment.startsWith("data=")
+      firstSegment &&
+      !firstSegment.startsWith("@") &&
+      !firstSegment.startsWith("data=")
         ? safeDecode(firstSegment)
         : undefined;
 
-    // Dropped pin encoded as DMS coordinates inside /maps/place/37°46'29.6"N+122°25'09.8"W/
     if (decodedSegment && DMS_PLACE_REGEX.test(decodedSegment)) {
       return {
-        type: "coordinates",
-        verificationStatus: "verified",
-        placeVerificationNote: PLACE_VERIFICATION_NOTE,
-        coordinates,
-        query: decodedSegment,
-        strippedTrackingParams: [],
+        ok: true,
+        extracted: {
+          type: "coordinates",
+          verificationStatus: "verified",
+          placeVerificationNote: VERIFIED_STRUCTURE_NOTE,
+          coordinates,
+          query: decodedSegment,
+          strippedTrackingParams: [],
+        },
       };
     }
 
-    if (!decodedSegment && !placeId && !validCid && !validFtid && !coordinates) {
-      return null;
+    if (
+      !decodedSegment &&
+      !placeId &&
+      !validCid &&
+      !validFtid &&
+      !coordinates
+    ) {
+      return {
+        ok: true,
+        extracted: {
+          type: "place",
+          verificationStatus: "incomplete",
+          placeVerificationNote: INCOMPLETE_INTERFACE_NOTE,
+          strippedTrackingParams: [],
+        },
+      };
     }
 
-    const isAmbiguous = !decodedSegment && !placeId && !validCid && !validFtid;
+    const hasStrongId = Boolean(
+      placeId ||
+        validCid ||
+        validFtid ||
+        (pathDataCoords.kind === "valid" && pathDataCoords.isPinned)
+    );
+    const status: DestinationVerificationStatus = hasStrongId
+      ? "verified"
+      : "accepted_unverified";
+
     return {
-      type: "place",
-      verificationStatus: isAmbiguous ? "partial" : "verified",
-      placeVerificationNote: isAmbiguous
-        ? PARTIAL_VERIFICATION_NOTE
-        : PLACE_VERIFICATION_NOTE,
-      placeId,
-      cid: validCid,
-      placeName: decodedSegment,
-      coordinates,
-      strippedTrackingParams: [],
+      ok: true,
+      extracted: {
+        type: "place",
+        verificationStatus: status,
+        placeVerificationNote:
+          status === "verified"
+            ? VERIFIED_STRUCTURE_NOTE
+            : ACCEPTED_UNVERIFIED_NOTE,
+        placeId,
+        cid: validCid,
+        ftid: validFtid,
+        placeName: decodedSegment,
+        coordinates,
+        strippedTrackingParams: [],
+      },
     };
   }
 
   if (placeId || validCid || validFtid) {
     const label = queryParam ?? qParam ?? undefined;
     return {
-      type: "place",
-      verificationStatus: "verified",
-      placeVerificationNote: PLACE_VERIFICATION_NOTE,
-      placeId,
-      cid: validCid,
-      placeName: label && !parseCoordinatePair(label) ? label : undefined,
-      coordinates,
-      strippedTrackingParams: [],
+      ok: true,
+      extracted: {
+        type: "place",
+        verificationStatus: "verified",
+        placeVerificationNote: VERIFIED_STRUCTURE_NOTE,
+        placeId,
+        cid: validCid,
+        ftid: validFtid,
+        placeName:
+          label && inspectCoordinatePair(label).kind === "not_coords"
+            ? label
+            : undefined,
+        coordinates,
+        strippedTrackingParams: [],
+      },
     };
   }
 
@@ -302,96 +417,137 @@ export function inspectMapsDestination(url: URL): ExtractedDestination | null {
     const rest = pathname.slice("/maps/search".length).replace(/^\/+/, "");
     const firstSegment = rest.split("/")[0] ?? "";
     const pathQuery =
-      firstSegment && !firstSegment.startsWith("@") && !firstSegment.startsWith("data=")
+      firstSegment &&
+      !firstSegment.startsWith("@") &&
+      !firstSegment.startsWith("data=")
         ? safeDecode(firstSegment)
         : undefined;
 
-    const searchQuery = queryParam ?? qParam ?? pathQuery;
+    const searchQuery = queryParam?.trim() || qParam?.trim() || pathQuery;
     if (!searchQuery && !coordinates) {
-      return null;
+      if (params.get("api") === "1") {
+        return {
+          ok: true,
+          extracted: {
+            type: "search",
+            verificationStatus: "incomplete",
+            placeVerificationNote: INCOMPLETE_INTERFACE_NOTE,
+            strippedTrackingParams: [],
+          },
+        };
+      }
+      return { ok: false, reason: "missing_destination" };
     }
 
-    if (searchQuery && parseCoordinatePair(searchQuery)) {
-      return {
-        type: "coordinates",
-        verificationStatus: "verified",
-        placeVerificationNote: PLACE_VERIFICATION_NOTE,
-        coordinates: parseCoordinatePair(searchQuery),
-        query: searchQuery,
-        strippedTrackingParams: [],
-      };
+    if (searchQuery) {
+      const searchCoord = inspectCoordinatePair(searchQuery);
+      if (searchCoord.kind === "out_of_range") {
+        return { ok: false, reason: "invalid_coordinates" };
+      }
+      if (searchCoord.kind === "valid") {
+        return {
+          ok: true,
+          extracted: {
+            type: "coordinates",
+            verificationStatus: "verified",
+            placeVerificationNote: VERIFIED_STRUCTURE_NOTE,
+            coordinates: { lat: searchCoord.lat, lng: searchCoord.lng },
+            query: searchQuery,
+            strippedTrackingParams: [],
+          },
+        };
+      }
     }
 
     return {
-      type: "search",
-      verificationStatus: searchQuery ? "verified" : "partial",
-      placeVerificationNote: searchQuery
-        ? PLACE_VERIFICATION_NOTE
-        : PARTIAL_VERIFICATION_NOTE,
-      query: searchQuery,
-      coordinates,
-      strippedTrackingParams: [],
+      ok: true,
+      extracted: {
+        type: "search",
+        verificationStatus: "accepted_unverified",
+        placeVerificationNote: ACCEPTED_UNVERIFIED_NOTE,
+        query: searchQuery,
+        coordinates,
+        strippedTrackingParams: [],
+      },
     };
   }
 
-  // 5. Coordinate / Dropped Pin URLs (q=lat,lng, ll=lat,lng, or /maps/@lat,lng,zoom)
-  if (qCoords || queryCoords) {
+  // 5. Coordinate / Dropped Pin URLs (including 0,0)
+  if (qCheck.kind === "valid" || queryCheck.kind === "valid") {
+    const valid = qCheck.kind === "valid" ? qCheck : (queryCheck as { kind: "valid"; lat: number; lng: number });
     return {
-      type: "coordinates",
-      verificationStatus: "verified",
-      placeVerificationNote: PLACE_VERIFICATION_NOTE,
-      coordinates: qCoords ?? queryCoords,
-      query: qParam ?? queryParam ?? undefined,
-      strippedTrackingParams: [],
+      ok: true,
+      extracted: {
+        type: "coordinates",
+        verificationStatus: "verified",
+        placeVerificationNote: VERIFIED_STRUCTURE_NOTE,
+        coordinates: { lat: valid.lat, lng: valid.lng },
+        query: qParam ?? queryParam ?? undefined,
+        strippedTrackingParams: [],
+      },
     };
   }
 
   const textQuery = queryParam ?? qParam;
   if (textQuery && textQuery.trim().length > 0) {
     return {
-      type: "search",
-      verificationStatus: "verified",
-      placeVerificationNote: PLACE_VERIFICATION_NOTE,
-      query: textQuery.trim(),
-      coordinates,
-      strippedTrackingParams: [],
-    };
-  }
-
-  if (llCoords) {
-    return {
-      type: "coordinates",
-      verificationStatus: "verified",
-      placeVerificationNote: PLACE_VERIFICATION_NOTE,
-      coordinates: llCoords,
-      strippedTrackingParams: [],
-    };
-  }
-
-  if (pathOrDataCoords) {
-    // A bare /maps/@lat,lng,zoom URL without a pin or query is structurally valid
-    // but slightly ambiguous (viewport only unless !3d!4d pin data is present).
-    const status: DestinationVerificationStatus = pathOrDataCoords.isPinned
-      ? "verified"
-      : "partial";
-    return {
-      type: "coordinates",
-      verificationStatus: status,
-      placeVerificationNote:
-        status === "verified"
-          ? PLACE_VERIFICATION_NOTE
-          : PARTIAL_VERIFICATION_NOTE,
-      coordinates: {
-        lat: pathOrDataCoords.lat,
-        lng: pathOrDataCoords.lng,
-        zoom: pathOrDataCoords.zoom,
+      ok: true,
+      extracted: {
+        type: "search",
+        verificationStatus: "accepted_unverified",
+        placeVerificationNote: ACCEPTED_UNVERIFIED_NOTE,
+        query: textQuery.trim(),
+        coordinates,
+        strippedTrackingParams: [],
       },
-      strippedTrackingParams: [],
     };
   }
 
-  // Generic /maps or /maps?hl=en with no destination indicators at all
-  return null;
+  if (llCheck.kind === "valid") {
+    return {
+      ok: true,
+      extracted: {
+        type: "coordinates",
+        verificationStatus: "verified",
+        placeVerificationNote: VERIFIED_STRUCTURE_NOTE,
+        coordinates: { lat: llCheck.lat, lng: llCheck.lng },
+        strippedTrackingParams: [],
+      },
+    };
+  }
+
+  if (pathDataCoords.kind === "valid") {
+    const status: DestinationVerificationStatus = pathDataCoords.isPinned
+      ? "verified"
+      : "accepted_unverified";
+    return {
+      ok: true,
+      extracted: {
+        type: "coordinates",
+        verificationStatus: status,
+        placeVerificationNote:
+          status === "verified"
+            ? VERIFIED_STRUCTURE_NOTE
+            : ACCEPTED_UNVERIFIED_NOTE,
+        coordinates: {
+          lat: pathDataCoords.lat,
+          lng: pathDataCoords.lng,
+          zoom: pathDataCoords.zoom,
+        },
+        strippedTrackingParams: [],
+      },
+    };
+  }
+
+  return { ok: false, reason: "missing_destination" };
+}
+
+/**
+ * Backward-compatible helper returning ExtractedDestination or null.
+ */
+export function inspectMapsDestination(url: URL): ExtractedDestination | null {
+  const result = inspectMapsDestinationDetailed(url);
+  return result.ok ? result.extracted : null;
 }
 
 /**
@@ -405,7 +561,6 @@ export function buildDirectMapsUrl(
   const cleanUrl = new URL(resolvedUrl.toString());
   const normalizedHost = normalizeHostname(cleanUrl.hostname);
 
-  // Canonicalize google.com/maps and maps.google.com to https://www.google.com/maps...
   if (normalizedHost === "google.com") {
     cleanUrl.hostname = "www.google.com";
   } else if (normalizedHost === "maps.google.com") {
@@ -417,7 +572,6 @@ export function buildDirectMapsUrl(
     }
   }
 
-  // Strip known tracking & share-sheet parameters while preserving all destination semantics
   const stripped: string[] = [];
   const keysToDelete: string[] = [];
   for (const key of cleanUrl.searchParams.keys()) {
@@ -431,16 +585,19 @@ export function buildDirectMapsUrl(
     stripped.push(key);
   }
 
-  // For partial/ambiguous destinations, preserve the URL faithfully without extra rewriting
-  if (extracted.verificationStatus === "partial") {
+  if (
+    extracted.verificationStatus === "accepted_unverified" ||
+    extracted.verificationStatus === "incomplete"
+  ) {
+    if (cleanUrl.hash === "#") {
+      cleanUrl.hash = "";
+    }
     return {
       directUrl: cleanUrl.toString(),
       strippedTrackingParams: Array.from(new Set(stripped)),
     };
   }
 
-  // If the URL has a query_place_id or place_id on a /maps/search/?api=1 URL, keep it intact
-  // Remove empty hash fragments if present
   if (cleanUrl.hash === "#") {
     cleanUrl.hash = "";
   }

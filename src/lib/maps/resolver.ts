@@ -18,6 +18,7 @@ import {
 import {
   buildDirectMapsUrl,
   inspectMapsDestination,
+  inspectMapsDestinationDetailed,
   verifyDirectOutput,
 } from "./destination";
 import {
@@ -246,11 +247,12 @@ export async function resolveGoogleMapsLink(
   let resolvedUrl = classified.url;
   let redirectCount = 0;
 
-  // Stages 5–6: Short-link resolution and redirect-chain validation (when applicable)
-  if (
+  const isShortLink =
     classified.classification === "VALID_SHORT_MAPS_URL" ||
-    classified.classification === "VALID_LEGACY_MAPS_URL"
-  ) {
+    classified.classification === "VALID_LEGACY_MAPS_URL";
+
+  // Stages 5–6: Short-link resolution and redirect-chain validation (when applicable)
+  if (isShortLink) {
     const visited = new Set<string>([resolvedUrl.toString()]);
     let currentUrl = resolvedUrl;
     let resolvedDestinationUrl: URL | null = null;
@@ -475,20 +477,26 @@ export async function resolveGoogleMapsLink(
   }
 
   // Stages 7–8: Final destination validation & destination-type identification
-  const extracted = inspectMapsDestination(resolvedUrl);
-  if (!extracted) {
+  const inspected = inspectMapsDestinationDetailed(resolvedUrl);
+  if (!inspected.ok) {
+    const isBadCoords = inspected.reason === "invalid_coordinates";
     stages.push({
       stage: "destination_validation",
       passed: false,
-      detail:
-        "URL points to Google Maps host, but no verifiable destination could be identified.",
+      detail: isBadCoords
+        ? "Coordinates are outside valid latitude (-90..90) or longitude (-180..180) bounds."
+        : "URL points to Google Maps host, but no verifiable destination could be identified.",
     });
     return buildErrorResult(
-      "UNVERIFIED_DESTINATION",
-      "DESTINATION_UNVERIFIED",
-      stages
+      isBadCoords ? "INVALID_URL" : "UNVERIFIED_DESTINATION",
+      isBadCoords ? "INVALID_URL" : "DESTINATION_UNVERIFIED",
+      stages,
+      isBadCoords
+        ? "Latitude must be between -90 and 90, and longitude must be between -180 and 180."
+        : undefined
     );
   }
+  const extracted = inspected.extracted;
 
   stages.push(
     {
@@ -539,6 +547,7 @@ export async function resolveGoogleMapsLink(
   return {
     success: true,
     classification: classified.classification,
+    resolutionKind: isShortLink ? "resolved" : "direct",
     originalUrl,
     resolvedUrl: resolvedUrl.toString(),
     directUrl,

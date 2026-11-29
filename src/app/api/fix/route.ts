@@ -154,6 +154,7 @@ export async function POST(req: NextRequest) {
         {
           success: true,
           classification: result.classification,
+          resolutionKind: result.resolutionKind,
           originalUrl: result.originalUrl,
           resolvedUrl: result.resolvedUrl,
           directUrl: result.directUrl,

@@ -3,33 +3,35 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #faf9f6;
+  --bg-canvas: #f8f8f7;
   --bg-surface: #ffffff;
-  --bg-subtle: #f3f4f6;
-  --border-subtle: #e3e6ec;
-  --border-strong: #cbd2de;
+  --bg-subtle: #f1f2f4;
+  --border-subtle: #e5e7eb;
+  --border-strong: #d1d5db;
   --text-primary: #111827;
   --text-secondary: #4b5563;
   --text-muted: #6b7280;
   --accent: #0f52ba;
-  --accent-hover: #0a3e91;
+  --accent-hover: #0b4196;
   --accent-soft: #eef4ff;
-  --grid-line: rgba(15, 82, 186, 0.055);
+  --grid-line: rgba(17, 24, 39, 0.035);
+  --ease-out-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-crossfade: cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dark {
-  --bg-canvas: #0b1118;
-  --bg-surface: #121a24;
-  --bg-subtle: #192331;
-  --border-subtle: #243041;
-  --border-strong: #334359;
-  --text-primary: #f1f5f9;
+  --bg-canvas: #0b1017;
+  --bg-surface: #121923;
+  --bg-subtle: #1a2330;
+  --border-subtle: #222d3d;
+  --border-strong: #324156;
+  --text-primary: #f3f4f6;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
   --accent: #4d8ef7;
-  --accent-hover: #71a6fa;
+  --accent-hover: #6da3fa;
   --accent-soft: rgba(77, 142, 247, 0.12);
-  --grid-line: rgba(77, 142, 247, 0.065);
+  --grid-line: rgba(255, 255, 255, 0.035);
 }
 
 html {
@@ -44,6 +46,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 .font-mono {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -52,7 +64,19 @@ body {
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background-size: 36px 36px;
+}
+
+.surface-elevated {
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 10px 28px -6px rgba(16, 24, 40, 0.08);
+}
+
+.dark .surface-elevated {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 12px 32px -6px rgba(0, 0, 0, 0.45);
 }
 
 @media (prefers-reduced-motion: reduce) {

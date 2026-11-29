@@ -41,6 +41,8 @@ export const TRACKING_QUERY_PARAMS = new Set<string>([
   "lucs",
   "skid",
   "coh",
+  "shh",
+  "shs",
   "shorturl",
   "ts",
   "fbclid",

@@ -12,6 +12,7 @@ export {
 export {
   buildDirectMapsUrl,
   inspectMapsDestination,
+  inspectMapsDestinationDetailed,
   verifyDirectOutput,
 } from "./destination";
 export { defaultApiRateLimiter, SlidingWindowRateLimiter } from "./rate-limit";
@@ -39,5 +40,6 @@ export type {
   HttpResponseData,
   InputClassification,
   PipelineStageResult,
+  ResolutionKind,
   SafeHttpFetcher,
 } from "./types";

@@ -5,7 +5,7 @@ import {
   AlertCircle,
   ArrowRight,
   Check,
-  CheckCircle2,
+  ClipboardPaste,
   Compass,
   Copy,
   ExternalLink,
@@ -14,18 +14,19 @@ import {
   Navigation,
   RotateCcw,
   Search,
-  ShieldCheck,
   X,
 } from "lucide-react";
 import type {
   DestinationType,
   DestinationVerificationStatus,
   ExtractedDestination,
+  ResolutionKind,
 } from "@/lib/maps/types";
 
 interface ApiSuccessResponse {
   success: true;
   classification: string;
+  resolutionKind?: ResolutionKind;
   originalUrl: string;
   resolvedUrl: string;
   directUrl: string;
@@ -58,16 +59,50 @@ const DESTINATION_LABELS: Record<
   place: { label: "Place", icon: MapPin },
   directions: { label: "Directions", icon: Navigation },
   search: { label: "Search", icon: Search },
-  coordinates: { label: "Coordinates / Dropped Pin", icon: Compass },
-  other: { label: "Other Maps destination", icon: MapPin },
+  coordinates: { label: "Dropped Pin", icon: Compass },
+  other: { label: "Maps Link", icon: MapPin },
 };
 
-const SUPPORTED_FORMATS = [
-  "https://maps.app.goo.gl/...",
-  "https://goo.gl/maps/...",
-  "https://www.google.com/maps/...",
-  "https://maps.google.com/...",
-];
+function getStatusPresentation(res: ApiSuccessResponse): {
+  label: string;
+  badgeClass: string;
+  dotClass: string;
+  panelBorderClass: string;
+} {
+  if (res.verificationStatus === "incomplete") {
+    return {
+      label: "Incomplete",
+      badgeClass:
+        "bg-sky-50 text-sky-900 border-sky-200 dark:bg-sky-950/50 dark:text-sky-200 dark:border-sky-800/60",
+      dotClass: "bg-sky-500",
+      panelBorderClass:
+        "border-sky-200/90 bg-sky-50/40 dark:border-sky-800/50 dark:bg-sky-950/15",
+    };
+  }
+
+  if (res.verificationStatus === "accepted_unverified") {
+    return {
+      label:
+        res.resolutionKind === "resolved"
+          ? "Resolved · Unverified"
+          : "Accepted · Unverified",
+      badgeClass:
+        "bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800/60",
+      dotClass: "bg-amber-500",
+      panelBorderClass:
+        "border-amber-200/90 bg-amber-50/40 dark:border-amber-800/50 dark:bg-amber-950/15",
+    };
+  }
+
+  return {
+    label: res.resolutionKind === "resolved" ? "Resolved" : "Verified Structure",
+    badgeClass:
+      "bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/60",
+    dotClass: "bg-emerald-500",
+    panelBorderClass:
+      "border-emerald-200/90 bg-emerald-50/40 dark:border-emerald-800/50 dark:bg-emerald-950/15",
+  };
+}
 
 export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
   const inputId = useId();
@@ -84,18 +119,17 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
   } | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const submitUrl = async (rawUrl: string) => {
     if (isLoading) return;
 
-    const trimmed = urlInput.trim();
+    const trimmed = rawUrl.trim();
     if (!trimmed) {
       setResult(null);
       setErrorState({
         code: "INVALID_URL",
-        message: "Please paste a Google Maps link before submitting.",
+        message: "Paste a Google Maps link first.",
         suggestion:
-          "Supported links start with https://maps.app.goo.gl/, https://goo.gl/maps/, https://www.google.com/maps/, or https://maps.google.com/.",
+          "Example: https://maps.app.goo.gl/... or https://www.google.com/maps/...",
       });
       inputRef.current?.focus();
       return;
@@ -109,9 +143,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
     try {
       const response = await fetch("/api/fix", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: trimmed }),
       });
 
@@ -121,8 +153,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
       } catch {
         setErrorState({
           code: "UNEXPECTED_RESPONSE",
-          message:
-            "The server returned an unreadable response. Please try again.",
+          message: "Server returned an unreadable response. Try again.",
         });
         return;
       }
@@ -140,13 +171,28 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
     } catch {
       setErrorState({
         code: "NETWORK_ERROR",
-        message:
-          "Unable to reach the MapFix resolver. Check your internet connection and try again.",
-        suggestion:
-          "If your network connection is unstable, you can also open Google Maps directly and use Share > Copy link.",
+        message: "Could not reach MapFix. Check your connection and try again.",
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await submitUrl(urlInput);
+  };
+
+  const handlePasteFromClipboard = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text.trim()) {
+        setUrlInput(text.trim());
+        setErrorState(null);
+        inputRef.current?.focus();
+      }
+    } catch {
+      inputRef.current?.focus();
     }
   };
 
@@ -154,10 +200,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
     if (!result) return;
     try {
       await navigator.clipboard.writeText(result.directUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2400);
     } catch {
-      // Clipboard API fallback for older or restricted browser contexts
       const textarea = document.createElement("textarea");
       textarea.value = result.directUrl;
       textarea.setAttribute("readonly", "");
@@ -167,9 +210,9 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
       textarea.select();
       document.execCommand("copy");
       document.body.removeChild(textarea);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2400);
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
   };
 
   const handleReset = () => {
@@ -182,24 +225,22 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
 
   const DestMeta = result ? DESTINATION_LABELS[result.destinationType] : null;
   const DestIcon = DestMeta?.icon ?? MapPin;
+  const statusUI = result ? getStatusPresentation(result) : null;
 
   return (
     <div
       className={
         variant === "hero"
-          ? "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm sm:p-7"
-          : "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs sm:p-5"
+          ? "surface-elevated rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4"
+          : "rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
       }
     >
-      <form onSubmit={handleSubmit} noValidate className="space-y-3">
-        <label
-          htmlFor={inputId}
-          className="block text-sm font-semibold text-[var(--text-primary)]"
-        >
+      <form onSubmit={handleSubmit} noValidate>
+        <label htmlFor={inputId} className="sr-only">
           Google Maps URL
         </label>
 
-        <div className="flex flex-col gap-2.5 sm:flex-row">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
             <input
               ref={inputRef}
@@ -215,20 +256,34 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="Paste your Google Maps link here..."
-              className="h-12 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] pr-10 pl-3.5 font-mono text-sm text-[var(--text-primary)] placeholder:font-sans placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20"
+              className="h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] pr-12 pl-3.5 font-mono text-sm text-[var(--text-primary)] placeholder:font-sans placeholder:text-[var(--text-muted)] transition-[border-color,box-shadow] duration-150 focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20"
             />
-            {urlInput.length > 0 && !isLoading && (
+            {urlInput.length > 0 && !isLoading ? (
               <button
                 type="button"
-                onClick={() => {
-                  setUrlInput("");
-                  inputRef.current?.focus();
-                }}
-                aria-label="Clear URL input"
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                onClick={handleReset}
+                aria-label="Clear link"
+                title="Clear link"
+                className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
+            ) : (
+              !isLoading && (
+                <button
+                  type="button"
+                  onClick={handlePasteFromClipboard}
+                  aria-label="Paste from clipboard"
+                  title="Paste from clipboard"
+                  className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                >
+                  <ClipboardPaste
+                    className="h-4 w-4"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </button>
+              )
             )}
           </div>
 
@@ -236,249 +291,228 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
             type="submit"
             disabled={isLoading}
             aria-busy={isLoading}
-            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--accent-hover)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
             {isLoading ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Resolving...</span>
+                <Loader2
+                  className="h-4 w-4 animate-spin"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+                <span>Resolving</span>
               </>
             ) : (
               <>
                 <span>Fix Maps Link</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               </>
             )}
           </button>
         </div>
 
-        <div id={helperId} className="pt-1">
-          <p className="text-xs text-[var(--text-muted)]">
-            Supported examples:{" "}
-            <span className="inline-flex flex-wrap gap-x-2 gap-y-1 font-mono text-[11px] text-[var(--text-secondary)]">
-              {SUPPORTED_FORMATS.map((fmt) => (
-                <code
-                  key={fmt}
-                  className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5"
-                >
-                  {fmt}
-                </code>
-              ))}
-            </span>
-          </p>
-        </div>
+        <p
+          id={helperId}
+          className="mt-2 px-1 text-xs text-[var(--text-muted)]"
+        >
+          Works with{" "}
+          <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+            maps.app.goo.gl
+          </span>
+          ,{" "}
+          <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+            goo.gl/maps
+          </span>
+          , and{" "}
+          <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+            google.com/maps
+          </span>
+        </p>
       </form>
 
-      {/* Live region for screen readers */}
+      {/* Screen-reader status updates */}
       <div className="sr-only" aria-live="polite">
         {isLoading
-          ? "Resolving your Google Maps link."
+          ? "Resolving Google Maps link."
           : result
-            ? "Google Maps link resolved successfully."
+            ? `${statusUI?.label ?? "Processed"}: ${result.directUrl}`
             : errorState
-              ? `Error: ${errorState.message}`
+              ? `Rejected: ${errorState.message}`
               : ""}
       </div>
 
-      {/* Error Panel */}
+      {/* Rejected / Error State */}
       {errorState && (
         <div
           role="alert"
-          className="mt-5 rounded-lg border border-red-300 bg-red-50/90 p-4 text-red-950 dark:border-red-900/60 dark:bg-red-950/35 dark:text-red-100"
+          className="mt-3 rounded-xl border border-red-200 bg-red-50/75 p-3.5 text-red-950 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100"
         >
-          <div className="flex items-start gap-3">
-            <AlertCircle
-              className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400"
-              aria-hidden="true"
-            />
-            <div className="min-w-0 flex-1 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm font-semibold">{errorState.message}</p>
-                {errorState.code && (
-                  <span className="rounded bg-red-100 px-1.5 py-0.5 font-mono text-[11px] font-medium text-red-800 dark:bg-red-900/60 dark:text-red-200">
-                    {errorState.code}
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-start gap-2.5">
+              <AlertCircle
+                className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-red-100/80 px-2 py-0.5 text-[11px] font-semibold text-red-900 dark:border-red-800/60 dark:bg-red-900/50 dark:text-red-200">
+                    <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                    Rejected
                   </span>
+                  {errorState.code && (
+                    <span className="font-mono text-[11px] text-red-800/80 dark:text-red-300/80">
+                      {errorState.code}
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm font-medium">{errorState.message}</p>
+                {errorState.suggestion && (
+                  <p className="text-xs text-red-900/85 dark:text-red-200/85">
+                    {errorState.suggestion}
+                  </p>
                 )}
               </div>
-              {errorState.suggestion && (
-                <p className="text-xs leading-relaxed text-red-900/90 dark:text-red-200/90">
-                  {errorState.suggestion}
-                </p>
-              )}
-              <div className="rounded-md border border-red-200/80 bg-white/70 p-2.5 text-xs text-red-950 dark:border-red-900/50 dark:bg-black/20 dark:text-red-100">
-                <span className="font-semibold">Manual alternative:</span> Open
-                Google Maps on your phone or browser, tap{" "}
-                <span className="font-medium">Share &rarr; Copy link</span> (or
-                copy the full URL from the address bar), and try pasting that
-                link.
-              </div>
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-900 transition-colors hover:bg-red-100 dark:border-red-800 dark:bg-red-950/50 dark:text-red-100 dark:hover:bg-red-900/60"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Try another link
-                </button>
-              </div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Success Result Panel */}
-      {result && DestMeta && (
-        <div
-          aria-label="Resolved Google Maps link result"
-          className="mt-5 space-y-4 rounded-lg border border-emerald-300/80 bg-emerald-50/50 p-4 dark:border-emerald-800/60 dark:bg-emerald-950/20 sm:p-5"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-              <CheckCircle2 className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
-              <span>
-                {result.verificationStatus === "verified"
-                  ? "Direct Google Maps link ready"
-                  : "Google Maps link processed (partial details)"}
-              </span>
-            </div>
-
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]">
-              <DestIcon className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-              {DestMeta.label}
-            </span>
-          </div>
-
-          {/* Direct URL Display */}
-          <div className="space-y-1.5">
-            <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-              Clean Direct Link
-            </p>
-            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 font-mono text-xs break-all text-[var(--text-primary)] sm:text-[13px]">
-              {result.directUrl}
-            </div>
-          </div>
-
-          {/* Extracted Metadata Grid */}
-          <dl className="grid gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs sm:grid-cols-2">
-            <div className="min-w-0">
-              <dt className="font-medium text-[var(--text-muted)]">
-                Original Submitted URL
-              </dt>
-              <dd
-                title={result.originalUrl}
-                className="mt-0.5 truncate font-mono text-[var(--text-secondary)]"
-              >
-                {result.originalUrl}
-              </dd>
-            </div>
-            <div className="min-w-0">
-              <dt className="font-medium text-[var(--text-muted)]">
-                Resolved Destination URL
-              </dt>
-              <dd
-                title={result.resolvedUrl}
-                className="mt-0.5 truncate font-mono text-[var(--text-secondary)]"
-              >
-                {result.resolvedUrl}
-              </dd>
-            </div>
-            {result.extracted.placeName && (
-              <div className="min-w-0">
-                <dt className="font-medium text-[var(--text-muted)]">
-                  Place Name (from URL)
-                </dt>
-                <dd className="mt-0.5 truncate font-medium text-[var(--text-primary)]">
-                  {result.extracted.placeName}
-                </dd>
-              </div>
-            )}
-            {result.extracted.placeId && (
-              <div className="min-w-0">
-                <dt className="font-medium text-[var(--text-muted)]">Place ID</dt>
-                <dd className="mt-0.5 truncate font-mono text-[var(--text-primary)]">
-                  {result.extracted.placeId}
-                </dd>
-              </div>
-            )}
-            {result.extracted.coordinates && (
-              <div className="min-w-0">
-                <dt className="font-medium text-[var(--text-muted)]">
-                  Coordinates
-                </dt>
-                <dd className="mt-0.5 font-mono text-[var(--text-primary)]">
-                  {result.extracted.coordinates.lat.toFixed(6)},{" "}
-                  {result.extracted.coordinates.lng.toFixed(6)}
-                </dd>
-              </div>
-            )}
-            {result.extracted.directions?.destination && (
-              <div className="min-w-0 sm:col-span-2">
-                <dt className="font-medium text-[var(--text-muted)]">Route</dt>
-                <dd className="mt-0.5 text-[var(--text-primary)]">
-                  {result.extracted.directions.origin
-                    ? `${result.extracted.directions.origin} → `
-                    : ""}
-                  {result.extracted.directions.destination}
-                </dd>
-              </div>
-            )}
-            {result.extracted.query && !result.extracted.coordinates && (
-              <div className="min-w-0">
-                <dt className="font-medium text-[var(--text-muted)]">Query</dt>
-                <dd className="mt-0.5 truncate text-[var(--text-primary)]">
-                  {result.extracted.query}
-                </dd>
-              </div>
-            )}
-          </dl>
-
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-4 w-4" aria-hidden="true" />
-                  <span>Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-4 w-4" aria-hidden="true" />
-                  <span>Copy Fixed Link</span>
-                </>
-              )}
-            </button>
-
-            <a
-              href={result.directUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-            >
-              <span>Open in Google Maps</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
 
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              aria-label="Fix another link"
+              title="Fix another link"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-red-200 bg-white px-2.5 text-xs font-medium text-red-900 transition-[background-color,transform] duration-150 hover:bg-red-100 active:scale-[0.97] dark:border-red-800/70 dark:bg-red-950/60 dark:text-red-100 dark:hover:bg-red-900/60"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Fix Another Link</span>
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <span className="hidden sm:inline">Reset</span>
             </button>
           </div>
+        </div>
+      )}
 
-          <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
-            <ShieldCheck
-              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]"
-              aria-hidden="true"
-            />
-            <span>{result.placeVerificationNote}</span>
+      {/* Result Strip — Top Inline Action Row + Clean URL */}
+      {result && DestMeta && statusUI && (
+        <div
+          aria-label="Processed Google Maps link"
+          className={`mt-3 rounded-xl border p-3.5 ${statusUI.panelBorderClass}`}
+        >
+          {/* Same-line status + primary actions (zero scrolling) */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-semibold ${statusUI.badgeClass}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${statusUI.dotClass}`} />
+                {statusUI.label}
+              </span>
+
+              <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs font-medium text-[var(--text-secondary)]">
+                <DestIcon
+                  className="h-3.5 w-3.5 text-[var(--accent)]"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                {DestMeta.label}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white transition-[background-color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--accent-hover)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              >
+                <span className="relative h-3.5 w-3.5">
+                  <Copy
+                    className={`absolute inset-0 h-3.5 w-3.5 transition-[opacity,transform,filter] duration-200 ease-[var(--ease-crossfade)] ${
+                      copied
+                        ? "scale-50 opacity-0 blur-[2px]"
+                        : "scale-100 opacity-100 blur-0"
+                    }`}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                  <Check
+                    className={`absolute inset-0 h-3.5 w-3.5 transition-[opacity,transform,filter] duration-200 ease-[var(--ease-crossfade)] ${
+                      copied
+                        ? "scale-100 opacity-100 blur-0"
+                        : "scale-50 opacity-0 blur-[2px]"
+                    }`}
+                    strokeWidth={2.25}
+                    aria-hidden="true"
+                  />
+                </span>
+                <span>{copied ? "Copied" : "Copy Fixed Link"}</span>
+              </button>
+
+              <a
+                href={result.directUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open in Google Maps"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-[background-color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--bg-subtle)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              >
+                <span>Open in Maps</span>
+                <ExternalLink
+                  className="h-3.5 w-3.5 text-[var(--text-muted)]"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </a>
+
+              <button
+                type="button"
+                onClick={handleReset}
+                aria-label="Fix another link"
+                title="Fix another link"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          {/* Clean Direct URL */}
+          <div className="mt-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 font-mono text-xs break-all text-[var(--text-primary)] select-all">
+            {result.directUrl}
+          </div>
+
+          {/* Compact single-line extracted facts + verification note */}
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--text-secondary)]">
+            {result.extracted.placeName && (
+              <span className="truncate max-w-full">
+                <strong className="font-medium text-[var(--text-primary)]">Place:</strong>{" "}
+                {result.extracted.placeName}
+              </span>
+            )}
+            {result.extracted.coordinates && (
+              <span className="font-mono tabular-nums">
+                {result.extracted.coordinates.lat.toFixed(5)},{" "}
+                {result.extracted.coordinates.lng.toFixed(5)}
+              </span>
+            )}
+            {result.extracted.placeId && (
+              <span className="font-mono">ID: {result.extracted.placeId}</span>
+            )}
+            {result.extracted.directions?.destination && (
+              <span>
+                {result.extracted.directions.origin
+                  ? `${result.extracted.directions.origin} → `
+                  : ""}
+                {result.extracted.directions.destination}
+              </span>
+            )}
+            {result.extracted.strippedTrackingParams.length > 0 && (
+              <span className="text-[var(--text-muted)]">
+                Cleaned {result.extracted.strippedTrackingParams.length} tracking{" "}
+                {result.extracted.strippedTrackingParams.length === 1
+                  ? "param"
+                  : "params"}
+              </span>
+            )}
+          </div>
+
+          <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+            {result.placeVerificationNote}
           </p>
         </div>
       )}

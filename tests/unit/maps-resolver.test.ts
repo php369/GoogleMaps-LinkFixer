@@ -196,7 +196,7 @@ describe("URL Resolution Pipeline (Full & Short Links)", () => {
     expect(res.directUrl).not.toContain("g_ep=");
     expect(res.directUrl).toContain("Golden+Gate+Bridge");
     expect(res.extracted.coordinates?.lat).toBeCloseTo(37.8199286, 5);
-    expect(res.placeVerificationNote).toContain("not independently verified");
+    expect(res.placeVerificationNote).toContain("Google Places API");
   });
 
   it("resolves a valid legacy goo.gl/maps short link", async () => {
@@ -290,13 +290,13 @@ describe("URL Resolution Pipeline (Full & Short Links)", () => {
     }
   });
 
-  it("marks bare viewport coordinate URLs as partial and rejects destinationless Maps homepages", async () => {
+  it("marks bare viewport coordinate URLs as accepted_unverified and rejects destinationless Maps homepages", async () => {
     const partialRes = await resolveGoogleMapsLink(
       "https://www.google.com/maps/@37.7749,-122.4194,15z"
     );
     expect(partialRes.success).toBe(true);
     if (partialRes.success) {
-      expect(partialRes.verificationStatus).toBe("partial");
+      expect(partialRes.verificationStatus).toBe("accepted_unverified");
       expect(partialRes.directUrl).toBe(
         "https://www.google.com/maps/@37.7749,-122.4194,15z"
       );
@@ -308,6 +308,111 @@ describe("URL Resolution Pipeline (Full & Short Links)", () => {
     expect(blankMaps.success).toBe(false);
     if (!blankMaps.success) {
       expect(blankMaps.error.code).toBe("DESTINATION_UNVERIFIED");
+    }
+  });
+
+  it("accepts incomplete directions interface URLs without origin or destination", async () => {
+    const dirInterface = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/dir/?api=1"
+    );
+    expect(dirInterface.success).toBe(true);
+    if (dirInterface.success) {
+      expect(dirInterface.destinationType).toBe("directions");
+      expect(dirInterface.verificationStatus).toBe("incomplete");
+      expect(dirInterface.directUrl).toBe(
+        "https://www.google.com/maps/dir/?api=1"
+      );
+    }
+
+    const dirModeOnly = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/dir/?api=1&travelmode=transit"
+    );
+    expect(dirModeOnly.success).toBe(true);
+    if (dirModeOnly.success) {
+      expect(dirModeOnly.verificationStatus).toBe("incomplete");
+      expect(dirModeOnly.extracted.directions?.travelMode).toBe("transit");
+    }
+  });
+
+  it("validates coordinates strictly: preserves 0,0 and text searches while rejecting out-of-range pairs", async () => {
+    // 0,0 coordinates must be preserved cleanly
+    const zeroZero = await resolveGoogleMapsLink(
+      "https://www.google.com/maps?q=0,0"
+    );
+    expect(zeroZero.success).toBe(true);
+    if (zeroZero.success) {
+      expect(zeroZero.destinationType).toBe("coordinates");
+      expect(zeroZero.verificationStatus).toBe("verified");
+      expect(zeroZero.extracted.coordinates).toEqual({ lat: 0, lng: 0 });
+    }
+
+    const zeroViewport = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/@0,0,4z"
+    );
+    expect(zeroViewport.success).toBe(true);
+    if (zeroViewport.success) {
+      expect(zeroViewport.extracted.coordinates).toEqual({
+        lat: 0,
+        lng: 0,
+        zoom: 4,
+      });
+    }
+
+    // Legitimate numeric-containing text search must still work
+    const streetSearch = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/search/?api=1&query=123+Main+Street"
+    );
+    expect(streetSearch.success).toBe(true);
+    if (streetSearch.success) {
+      expect(streetSearch.destinationType).toBe("search");
+      expect(streetSearch.verificationStatus).toBe("accepted_unverified");
+      expect(streetSearch.extracted.query).toBe("123 Main Street");
+    }
+
+    // Out-of-range coordinate pairs must be rejected
+    const badCoords = [
+      "https://www.google.com/maps?q=95.123,-122.4194",
+      "https://www.google.com/maps?q=37.7749,190.5",
+      "https://www.google.com/maps/@-91.0,10.0,15z",
+      "https://maps.google.com/?ll=45.0,-181.0",
+    ];
+    for (const url of badCoords) {
+      const res = await resolveGoogleMapsLink(url);
+      expect(res.success).toBe(false);
+    }
+  });
+
+  it("distinguishes identifiable places (with ftid/Place ID) from plain text place/search URLs and strips shh param", async () => {
+    const fetcher = mockFetcher(() => ({
+      status: 302,
+      headers: {
+        location:
+          "https://maps.google.com/?q=Sample+Landmark&ftid=0x395f5900754162e1:0xb86008205638d6cf&shh=CAE",
+      },
+      body: "",
+    }));
+
+    const resolvedFtid = await resolveGoogleMapsLink(
+      "https://maps.app.goo.gl/HN1qBQ8RW77HxwSY7",
+      { fetcher }
+    );
+    expect(resolvedFtid.success).toBe(true);
+    if (resolvedFtid.success) {
+      expect(resolvedFtid.resolutionKind).toBe("resolved");
+      expect(resolvedFtid.verificationStatus).toBe("verified");
+      expect(resolvedFtid.extracted.ftid).toBe(
+        "0x395f5900754162e1:0xb86008205638d6cf"
+      );
+      expect(resolvedFtid.directUrl).not.toContain("shh=CAE");
+    }
+
+    const unverifiedPlaceText = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/place/Some+Unverified+Name"
+    );
+    expect(unverifiedPlaceText.success).toBe(true);
+    if (unverifiedPlaceText.success) {
+      expect(unverifiedPlaceText.resolutionKind).toBe("direct");
+      expect(unverifiedPlaceText.verificationStatus).toBe("accepted_unverified");
     }
   });
 
