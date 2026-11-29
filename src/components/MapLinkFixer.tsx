@@ -265,7 +265,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="Paste your Google Maps link here..."
-              className="h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] pr-12 pl-3.5 font-mono text-sm text-[var(--text-primary)] placeholder:font-sans placeholder:text-[var(--text-muted)] transition-[border-color,box-shadow] duration-150 focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20"
+              className="h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] pr-12 pl-3.5 font-mono text-base sm:text-sm text-[var(--text-primary)] placeholder:font-sans placeholder:text-[var(--text-muted)] transition-[border-color,box-shadow] duration-150 focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20"
             />
             {urlInput.length > 0 && !isLoading ? (
               <button
@@ -273,7 +273,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
                 onClick={handleReset}
                 aria-label="Clear link"
                 title="Clear link"
-                className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
               >
                 <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
@@ -284,7 +284,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
                   onClick={handlePasteFromClipboard}
                   aria-label="Paste from clipboard"
                   title="Paste from clipboard"
-                  className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                  className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
                 >
                   <ClipboardPaste
                     className="h-4 w-4"
@@ -389,7 +389,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
               onClick={handleReset}
               aria-label="Fix another link"
               title="Fix another link"
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-red-200 bg-white px-2.5 text-xs font-medium text-red-900 transition-[background-color,transform] duration-150 hover:bg-red-100 active:scale-[0.97] dark:border-red-800/70 dark:bg-red-950/60 dark:text-red-100 dark:hover:bg-red-900/60"
+              className="inline-flex h-10 sm:h-9 shrink-0 items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 sm:px-2.5 text-xs font-medium text-red-900 transition-[background-color,transform] duration-150 hover:bg-red-100 active:scale-[0.97] dark:border-red-800/70 dark:bg-red-950/60 dark:text-red-100 dark:hover:bg-red-900/60"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span className="hidden sm:inline">Reset</span>
@@ -402,10 +402,10 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
       {result && DestMeta && statusUI && (
         <div
           aria-label="Processed Google Maps link"
-          className={`mt-3 rounded-xl border p-3.5 ${statusUI.panelBorderClass}`}
+          className={`mt-3 rounded-xl border p-3 sm:p-3.5 ${statusUI.panelBorderClass}`}
         >
           {/* Same-line status + primary actions (zero scrolling) */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <span
                 className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-semibold ${statusUI.badgeClass}`}
@@ -424,11 +424,11 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex w-full items-center gap-1.5 sm:w-auto">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white transition-[background-color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--accent-hover)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white transition-[background-color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--accent-hover)] active:scale-[0.96] sm:h-9 sm:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 <span className="relative h-3.5 w-3.5">
                   <Copy
@@ -458,7 +458,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Open in Google Maps"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-[background-color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--bg-subtle)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-[background-color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--bg-subtle)] active:scale-[0.96] sm:h-9 sm:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 <span>Open in Maps</span>
                 <ExternalLink
@@ -473,7 +473,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
                 onClick={handleReset}
                 aria-label="Fix another link"
                 title="Fix another link"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] active:scale-[0.96] sm:h-9 sm:w-9 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               </button>
@@ -481,7 +481,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
           </div>
 
           {/* Clean Direct URL */}
-          <div className="mt-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 font-mono text-xs break-all text-[var(--text-primary)] select-all">
+          <div className="mt-2.5 max-h-24 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 font-mono text-xs break-all text-[var(--text-primary)] select-all">
             {result.directUrl}
           </div>
 

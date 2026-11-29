@@ -24,35 +24,35 @@ export function SiteFooter() {
 
           <nav
             aria-label="Footer navigation"
-            className="grid grid-cols-2 gap-x-8 gap-y-2.5 text-sm sm:grid-cols-3"
+            className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-3 sm:gap-x-8"
           >
             <Link
               href="/about"
-              className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              className="inline-flex min-h-10 items-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:min-h-8"
             >
               About MapFix
             </Link>
             <Link
               href="/#how-it-works"
-              className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              className="inline-flex min-h-10 items-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:min-h-8"
             >
               How It Works
             </Link>
             <Link
               href="/how-to-fix-google-maps-links"
-              className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              className="inline-flex min-h-10 items-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:min-h-8"
             >
               Fix Guide
             </Link>
             <Link
               href="/privacy"
-              className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              className="inline-flex min-h-10 items-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:min-h-8"
             >
               Privacy Policy
             </Link>
             <Link
               href="/terms"
-              className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              className="inline-flex min-h-10 items-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:min-h-8"
             >
               Terms of Use
             </Link>
@@ -60,7 +60,7 @@ export function SiteFooter() {
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              className="inline-flex min-h-10 items-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:min-h-8"
             >
               GitHub
             </a>

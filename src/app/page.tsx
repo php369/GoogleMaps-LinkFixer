@@ -224,8 +224,8 @@ export default function HomePage() {
 
           <div className="mt-6 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             {FAQS.map((faq) => (
-              <details key={faq.question} className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-[var(--text-primary)]">
+              <details key={faq.question} className="group py-2">
+                <summary className="flex min-h-11 cursor-pointer list-none select-none items-center justify-between gap-4 rounded-md py-2 text-sm font-semibold text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] [&::-webkit-details-marker]:hidden">
                   <span>{faq.question}</span>
                   <ChevronDown
                     className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 group-open:rotate-180"
@@ -233,7 +233,7 @@ export default function HomePage() {
                     aria-hidden="true"
                   />
                 </summary>
-                <p className="mt-2.5 pr-8 text-sm leading-relaxed text-[var(--text-secondary)]">
+                <p className="pb-2.5 pr-4 sm:pr-8 text-sm leading-relaxed text-[var(--text-secondary)]">
                   {faq.answer}
                 </p>
               </details>
