@@ -103,7 +103,7 @@ See [`.env.example`](.env.example):
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | No | `https://mapfixer.vercel.app` | Canonical base URL used for metadata, canonical links, `sitemap.xml`, `robots.txt`, and JSON-LD. |
+| `NEXT_PUBLIC_SITE_URL` | No | `https://google-maps-link-fixer.vercel.app` | Canonical base URL used for metadata, canonical links, `sitemap.xml`, `robots.txt`, and JSON-LD. |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | No | — | Optional Google Search Console HTML meta verification token. |
 
 No database credentials or Google Maps API keys are required.

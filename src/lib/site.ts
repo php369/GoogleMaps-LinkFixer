@@ -1,5 +1,5 @@
 export const SITE_NAME = "MapFix";
-export const DEFAULT_SITE_URL = "https://mapfixer.vercel.app";
+export const DEFAULT_SITE_URL = "https://google-maps-link-fixer.vercel.app";
 export const GITHUB_REPO_URL = "https://github.com/php369/GoogleMaps-LinkFixer";
 
 export function getSiteUrl(): string {
