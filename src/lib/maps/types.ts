@@ -45,6 +45,7 @@ export interface ExtractedDestination {
   verificationStatus: DestinationVerificationStatus;
   placeVerificationNote: string;
   placeId?: string;
+  placeIds?: string[];
   cid?: string;
   ftid?: string;
   coordinates?: {

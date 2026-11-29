@@ -280,10 +280,69 @@ export function inspectMapsDestinationDetailed(
     };
   }
 
-  // 2. Street View / Panorama / My Maps
+  // 2. Street View / Panorama / Shortlist / Placelist / My Maps
   const mapAction = params.get("map_action");
   const pano = params.get("pano");
   const mid = params.get("mid");
+
+  if (mapAction === "shortlist") {
+    const rawPlaceIds = params.get("place_ids");
+    const parsedPlaceIds = rawPlaceIds
+      ? rawPlaceIds
+          .split(",")
+          .map((id) => id.trim())
+          .filter((id) => PLACE_ID_TOKEN_REGEX.test(id))
+      : [];
+
+    if (parsedPlaceIds.length > 0) {
+      return {
+        ok: true,
+        extracted: {
+          type: "other",
+          verificationStatus: "verified",
+          placeVerificationNote: VERIFIED_STRUCTURE_NOTE,
+          placeId: parsedPlaceIds[0],
+          placeIds: parsedPlaceIds,
+          coordinates,
+          strippedTrackingParams: [],
+        },
+      };
+    }
+
+    if (params.get("api") === "1" || rawPlaceIds === "") {
+      return {
+        ok: true,
+        extracted: {
+          type: "other",
+          verificationStatus: "incomplete",
+          placeVerificationNote: INCOMPLETE_INTERFACE_NOTE,
+          strippedTrackingParams: [],
+        },
+      };
+    }
+
+    return { ok: false, reason: "missing_destination" };
+  }
+
+  if (lowerPath.startsWith("/maps/placelists/list/")) {
+    const listId = pathname
+      .slice("/maps/placelists/list/".length)
+      .split("/")[0]
+      ?.trim();
+    if (listId && /^[A-Za-z0-9_-]{4,}$/.test(listId)) {
+      return {
+        ok: true,
+        extracted: {
+          type: "other",
+          verificationStatus: "accepted_unverified",
+          placeVerificationNote: ACCEPTED_UNVERIFIED_NOTE,
+          coordinates,
+          strippedTrackingParams: [],
+        },
+      };
+    }
+    return { ok: false, reason: "missing_destination" };
+  }
 
   if (mapAction === "pano" || pano || viewpointCheck.kind === "valid") {
     const panoCoords =

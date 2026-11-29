@@ -491,8 +491,14 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
                 {result.extracted.coordinates.lng.toFixed(5)}
               </span>
             )}
-            {result.extracted.placeId && (
-              <span className="font-mono">ID: {result.extracted.placeId}</span>
+            {result.extracted.placeIds && result.extracted.placeIds.length > 1 ? (
+              <span className="font-mono tabular-nums">
+                Shortlist: {result.extracted.placeIds.length} Place IDs
+              </span>
+            ) : (
+              result.extracted.placeId && (
+                <span className="font-mono">ID: {result.extracted.placeId}</span>
+              )
             )}
             {result.extracted.directions?.destination && (
               <span>

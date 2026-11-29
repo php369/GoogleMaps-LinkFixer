@@ -416,6 +416,41 @@ describe("URL Resolution Pipeline (Full & Short Links)", () => {
     }
   });
 
+  it("supports Google's documented Maps shortlist URLs and shared placelist URLs", async () => {
+    const shortlist = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/@?api=1&map_action=shortlist&place_ids=ChIJj61dQgK6j4AR4GeTYWZsKWw,ChIJN1t_tDeuEmsRUsoyG83frY4&utm_source=test"
+    );
+    expect(shortlist.success).toBe(true);
+    if (shortlist.success) {
+      expect(shortlist.destinationType).toBe("other");
+      expect(shortlist.verificationStatus).toBe("verified");
+      expect(shortlist.extracted.placeIds).toEqual([
+        "ChIJj61dQgK6j4AR4GeTYWZsKWw",
+        "ChIJN1t_tDeuEmsRUsoyG83frY4",
+      ]);
+      expect(shortlist.directUrl).toBe(
+        "https://www.google.com/maps/@?api=1&map_action=shortlist&place_ids=ChIJj61dQgK6j4AR4GeTYWZsKWw%2CChIJN1t_tDeuEmsRUsoyG83frY4"
+      );
+    }
+
+    const incompleteShortlist = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/@?api=1&map_action=shortlist"
+    );
+    expect(incompleteShortlist.success).toBe(true);
+    if (incompleteShortlist.success) {
+      expect(incompleteShortlist.verificationStatus).toBe("incomplete");
+    }
+
+    const placelist = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/placelists/list/PiSwyqmbpwpP_Nr5sAang4x5QxbKwA"
+    );
+    expect(placelist.success).toBe(true);
+    if (placelist.success) {
+      expect(placelist.destinationType).toBe("other");
+      expect(placelist.verificationStatus).toBe("accepted_unverified");
+    }
+  });
+
   it("handles relative redirects cleanly within Google Maps domains", async () => {
     const fetcher = mockFetcher((_url, idx) => {
       if (idx === 0) {
