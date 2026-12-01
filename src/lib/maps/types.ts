@@ -31,6 +31,7 @@ export type CoordinateSource =
   | "map_center"
   | "viewpoint_param"
   | "dms_path"
+  | "decimal_path"
   | "directions_endpoint"
   | "viewport_at";
 
@@ -41,6 +42,8 @@ export interface DestinationCoordinates {
   lngText: string;
   source: CoordinateSource;
   zoom?: number;
+  precisionDecimals?: number;
+  precisionLabel?: string;
 }
 
 export type AppleMapsGenerationResult =
@@ -93,12 +96,12 @@ export interface ExtractedDestination {
   cid?: string;
   ftid?: string;
   /**
-   * Reliable destination coordinates (e.g. !3d!4d pin, q=lat,lng, DMS pin, ll=).
-   * Viewport-only /@lat,lng camera centers are NEVER placed here.
+   * Verified destination coordinates (e.g. !3d!4d pin, q=lat,lng, DMS/decimal path pin, directions endpoint).
+   * Viewport-only /@lat,lng, map_action=map center=, and query-biased ll= coordinates are NEVER placed here.
    */
   coordinates?: DestinationCoordinates;
   /**
-   * Map camera/viewport center from /@lat,lng,zoom when present in the URL.
+   * Map camera/viewport center from /@lat,lng,zoom, center=, or search/place-biased ll= when present.
    * Used only for display context or Apple Maps search bias—never as pin coordinates or Plus Code input.
    */
   viewportCoordinates?: DestinationCoordinates;

@@ -659,7 +659,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
                   <CopyActionButton
                     copied={copiedTarget === "coords"}
                     label="Copy Coordinates"
-                    className="h-9 sm:h-7"
+                    className="h-11 sm:h-8"
                     onClick={() => copyText("coords", combinedCoords)}
                   />
                 </div>
@@ -708,7 +708,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
                     <CopyActionButton
                       copied={copiedTarget === "pluscode"}
                       label="Copy Plus Code"
-                      className="h-9 sm:h-7"
+                      className="h-11 sm:h-8"
                       onClick={() => {
                         if (result.plusCode.supported) {
                           void copyText("pluscode", result.plusCode.code);

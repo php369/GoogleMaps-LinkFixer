@@ -116,6 +116,213 @@ describe("Coordinate Extraction, Precision & Viewport Distinction", () => {
       }
     }
   });
+
+  it("never classifies center= or map_action=map as verified destination coordinates", async () => {
+    const mapActionUrl = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/?api=1&map_action=map&center=37.7749,-122.4194&zoom=15"
+    );
+    expect(mapActionUrl.success).toBe(true);
+    if (mapActionUrl.success) {
+      expect(mapActionUrl.verificationStatus).toBe("accepted_unverified");
+      expect(mapActionUrl.extracted.coordinates).toBeUndefined();
+      expect(mapActionUrl.extracted.viewportCoordinates).toEqual({
+        lat: 37.7749,
+        lng: -122.4194,
+        latText: "37.7749",
+        lngText: "-122.4194",
+        source: "map_center",
+        zoom: 15,
+      });
+      expect(mapActionUrl.plusCode.supported).toBe(false);
+      expect(mapActionUrl.appleMaps.supported).toBe(false);
+    }
+
+    const searchWithCenter = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/search/ramen?center=35.6762,139.6503"
+    );
+    expect(searchWithCenter.success).toBe(true);
+    if (searchWithCenter.success) {
+      expect(searchWithCenter.extracted.coordinates).toBeUndefined();
+      expect(searchWithCenter.extracted.viewportCoordinates?.source).toBe("map_center");
+      expect(searchWithCenter.plusCode.supported).toBe(false);
+      expect(searchWithCenter.appleMaps.supported).toBe(true);
+      if (searchWithCenter.appleMaps.supported) {
+        expect(searchWithCenter.appleMaps.kind).toBe("search");
+        expect(searchWithCenter.appleMaps.url).toBe(
+          "https://maps.apple.com/search?query=ramen&center=35.6762%2C139.6503"
+        );
+      }
+    }
+  });
+
+  it("treats ll= as viewport bias when search or place destination exists", async () => {
+    const legacySearchWithLl = await resolveGoogleMapsLink(
+      "https://maps.google.com/?q=Coffee&ll=37.7749,-122.4194"
+    );
+    expect(legacySearchWithLl.success).toBe(true);
+    if (legacySearchWithLl.success) {
+      expect(legacySearchWithLl.destinationType).toBe("search");
+      expect(legacySearchWithLl.verificationStatus).toBe("accepted_unverified");
+      expect(legacySearchWithLl.extracted.query).toBe("Coffee");
+      expect(legacySearchWithLl.extracted.coordinates).toBeUndefined();
+      expect(legacySearchWithLl.extracted.viewportCoordinates).toEqual({
+        lat: 37.7749,
+        lng: -122.4194,
+        latText: "37.7749",
+        lngText: "-122.4194",
+        source: "ll_param",
+      });
+      expect(legacySearchWithLl.plusCode.supported).toBe(false);
+      expect(legacySearchWithLl.appleMaps.supported).toBe(true);
+      if (legacySearchWithLl.appleMaps.supported) {
+        expect(legacySearchWithLl.appleMaps.kind).toBe("search");
+        expect(legacySearchWithLl.appleMaps.url).toBe(
+          "https://maps.apple.com/search?query=Coffee&center=37.7749%2C-122.4194"
+        );
+      }
+    }
+
+    const pathSearchWithLl = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/search/coffee?ll=37.7749,-122.4194"
+    );
+    expect(pathSearchWithLl.success).toBe(true);
+    if (pathSearchWithLl.success) {
+      expect(pathSearchWithLl.destinationType).toBe("search");
+      expect(pathSearchWithLl.extracted.query).toBe("coffee");
+      expect(pathSearchWithLl.extracted.coordinates).toBeUndefined();
+      expect(pathSearchWithLl.extracted.viewportCoordinates?.source).toBe("ll_param");
+      expect(pathSearchWithLl.plusCode.supported).toBe(false);
+      expect(pathSearchWithLl.appleMaps.supported).toBe(true);
+      if (pathSearchWithLl.appleMaps.supported) {
+        expect(pathSearchWithLl.appleMaps.kind).toBe("search");
+        expect(pathSearchWithLl.appleMaps.url).toBe(
+          "https://maps.apple.com/search?query=coffee&center=37.7749%2C-122.4194"
+        );
+      }
+    }
+  });
+
+  it("parses decimal coordinates in /maps/place/ paths and rejects invalid ones", async () => {
+    const validDecimalPlaces = [
+      { url: "https://www.google.com/maps/place/37.422,-122.084", lat: 37.422, lng: -122.084 },
+      { url: "https://www.google.com/maps/place/-33.8688,151.2093", lat: -33.8688, lng: 151.2093 },
+      { url: "https://www.google.com/maps/place/0,0", lat: 0, lng: 0 },
+      { url: "https://www.google.com/maps/place/90,-180", lat: 90, lng: -180 },
+    ];
+
+    for (const tc of validDecimalPlaces) {
+      const res = await resolveGoogleMapsLink(tc.url);
+      expect(res.success).toBe(true);
+      if (!res.success) continue;
+      expect(res.destinationType).toBe("coordinates");
+      expect(res.verificationStatus).toBe("verified");
+      expect(res.extracted.coordinates?.source).toBe("decimal_path");
+      expect(res.extracted.coordinates?.lat).toBe(tc.lat);
+      expect(res.extracted.coordinates?.lng).toBe(tc.lng);
+      expect(res.appleMaps.supported).toBe(true);
+      if (res.appleMaps.supported) {
+        expect(res.appleMaps.kind).toBe("place");
+        expect(res.appleMaps.url).toContain("https://maps.apple.com/place?coordinate=");
+      }
+      expect(res.plusCode.supported).toBe(true);
+    }
+
+    const invalidDecimalPlaces = [
+      "https://www.google.com/maps/place/95.0,10.0",
+      "https://www.google.com/maps/place/10.0,-185.0",
+    ];
+    for (const badUrl of invalidDecimalPlaces) {
+      const res = await resolveGoogleMapsLink(badUrl);
+      expect(res.success).toBe(false);
+    }
+
+    // Ordinary addresses must NOT be parsed as decimal coordinate pairs
+    const normalAddress = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/place/123+Main+St,+Seattle"
+    );
+    expect(normalAddress.success).toBe(true);
+    if (normalAddress.success) {
+      expect(normalAddress.destinationType).toBe("place");
+      expect(normalAddress.extracted.coordinates).toBeUndefined();
+      expect(normalAddress.extracted.address).toBe("123 Main St, Seattle");
+    }
+  });
+
+  it("enforces directions endpoint precedence, percent-encoded data paths, and multi-pin ambiguity handling", async () => {
+    // Explicit destination= coordinates take precedence over an origin/waypoint !3d!4d in data=
+    const explicitEndpointWins = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/dir/?api=1&origin=37.7749,-122.4194&destination=34.0522,-118.2437&data=!4m6!4m5!1m3!2m2!1d-122.4194!2d37.7749!3d37.7749!4d-122.4194"
+    );
+    expect(explicitEndpointWins.success).toBe(true);
+    if (explicitEndpointWins.success) {
+      expect(explicitEndpointWins.destinationType).toBe("directions");
+      expect(explicitEndpointWins.extracted.coordinates?.source).toBe("directions_endpoint");
+      expect(explicitEndpointWins.extracted.coordinates?.lat).toBe(34.0522);
+      expect(explicitEndpointWins.extracted.coordinates?.lng).toBe(-118.2437);
+      expect(explicitEndpointWins.plusCode.supported).toBe(true);
+      if (explicitEndpointWins.plusCode.supported) {
+        expect(explicitEndpointWins.plusCode.code).toBe(
+          encodeOpenLocationCode(34.0522, -118.2437, 10)
+        );
+      }
+    }
+
+    // Route with origin !3d!4d pin in data= and text destination must preserve route text and avoid false pin
+    const originPinNotDestination = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/dir/37.7749,-122.4194/Portland,+OR/data=!4m8!4m7!1m4!1s0x1:0x2!3d37.7749!4d-122.4194!1m0"
+    );
+    expect(originPinNotDestination.success).toBe(true);
+    if (originPinNotDestination.success) {
+      expect(originPinNotDestination.extracted.directions?.destination).toBe("Portland, OR");
+      expect(originPinNotDestination.extracted.coordinates).toBeUndefined();
+      expect(originPinNotDestination.plusCode.supported).toBe(false);
+      expect(originPinNotDestination.appleMaps.supported).toBe(true);
+      if (originPinNotDestination.appleMaps.supported) {
+        expect(originPinNotDestination.appleMaps.kind).toBe("directions");
+        expect(originPinNotDestination.appleMaps.url).toContain("destination=Portland%2C%20OR");
+      }
+    }
+
+    // Multi-pin !3d!4d data= blob must NOT fabricate a destination by blindly taking the first match
+    const multiPinAmbiguous = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/place/Route+Stop/data=!4m8!1m3!3d37.7749!4d-122.4194!1m3!3d34.0522!4d-118.2437"
+    );
+    expect(multiPinAmbiguous.success).toBe(true);
+    if (multiPinAmbiguous.success) {
+      expect(multiPinAmbiguous.extracted.coordinates).toBeUndefined();
+      expect(multiPinAmbiguous.plusCode.supported).toBe(false);
+    }
+
+    // Percent-encoded /data=... path segment for single-destination place works cleanly
+    const encodedDataPath = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/place/Louvre+Museum/%4048.8606111%2C2.337644%2C17z/data=%213m1%214b1%214m6%213m5%211s0x47e671d877937b0f%3A0xb975fcfa192f84d4%218m2%213d48.8606111%214d2.337644"
+    );
+    expect(encodedDataPath.success).toBe(true);
+    if (encodedDataPath.success) {
+      expect(encodedDataPath.extracted.coordinates?.source).toBe("data_pin");
+      expect(encodedDataPath.extracted.coordinates?.lat).toBe(48.8606111);
+      expect(encodedDataPath.extracted.coordinates?.lng).toBe(2.337644);
+      expect(encodedDataPath.plusCode.supported).toBe(true);
+    }
+  });
+
+  it("preserves DMS arcsecond precision metadata when formatted decimal has trailing zeros", async () => {
+    const exactDmsTenths = await resolveGoogleMapsLink(
+      "https://www.google.com/maps/place/37%C2%B000'00.0%22N+122%C2%B000'00.0%22W"
+    );
+    expect(exactDmsTenths.success).toBe(true);
+    if (exactDmsTenths.success) {
+      expect(exactDmsTenths.extracted.coordinates?.latText).toBe("37");
+      expect(exactDmsTenths.extracted.coordinates?.precisionDecimals).toBe(4);
+      expect(exactDmsTenths.extracted.coordinates?.precisionLabel).toContain("0.1\"");
+      expect(exactDmsTenths.plusCode.supported).toBe(true);
+      if (exactDmsTenths.plusCode.supported) {
+        expect(exactDmsTenths.plusCode.codeLength).toBe(10);
+        expect(exactDmsTenths.plusCode.note).toContain("DMS 0.1\"");
+        expect(exactDmsTenths.plusCode.note).not.toContain("0 decimal place");
+      }
+    }
+  });
 });
 
 describe("Apple Maps URL Generation", () => {

@@ -51,6 +51,7 @@ export type CoordinateParseResult =
       latText: string;
       lngText: string;
       precisionDecimals: number;
+      precisionLabel?: string;
     }
   | { kind: "out_of_range" }
   | { kind: "not_coords" };
@@ -129,6 +130,22 @@ export function inspectDmsCoordinatePair(raw: string | null): CoordinateParseRes
     return { kind: "out_of_range" };
   }
 
+  const latSecRaw = match[3]!;
+  const lngSecRaw = match[7]!;
+  const secDecimals = Math.min(
+    countDecimalPlaces(latSecRaw),
+    countDecimalPlaces(lngSecRaw)
+  );
+  // DMS resolution: 1" (~31 m -> 3 eq. decimals), 0.1" (~3.1 m -> 4 eq. decimals),
+  // >= 0.01" (~0.31 m -> 5 eq. decimals). Never overstate beyond 10-char OLC unless >= 0.01".
+  const precisionDecimals = secDecimals >= 2 ? 5 : secDecimals === 1 ? 4 : 3;
+  const precisionLabel =
+    secDecimals >= 2
+      ? `DMS 0.${"0".repeat(secDecimals - 1)}1" precision`
+      : secDecimals === 1
+        ? `DMS 0.1" arcsecond precision`
+        : `DMS 1" arcsecond precision`;
+
   const roundedLat = Number(lat.toFixed(6));
   const roundedLng = Number(lng.toFixed(6));
 
@@ -138,7 +155,8 @@ export function inspectDmsCoordinatePair(raw: string | null): CoordinateParseRes
     lng: roundedLng === 0 ? 0 : roundedLng,
     latText: String(roundedLat === 0 ? 0 : roundedLat),
     lngText: String(roundedLng === 0 ? 0 : roundedLng),
-    precisionDecimals: 5,
+    precisionDecimals,
+    precisionLabel,
   };
 }
 
@@ -148,7 +166,9 @@ export function buildDestinationCoordinates(
   latText: string,
   lngText: string,
   source: CoordinateSource,
-  zoom?: number
+  zoom?: number,
+  precisionDecimals?: number,
+  precisionLabel?: string
 ): DestinationCoordinates {
   return {
     lat: lat === 0 ? 0 : lat,
@@ -157,5 +177,7 @@ export function buildDestinationCoordinates(
     lngText,
     source,
     ...(zoom !== undefined ? { zoom } : {}),
+    ...(precisionDecimals !== undefined ? { precisionDecimals } : {}),
+    ...(precisionLabel ? { precisionLabel } : {}),
   };
 }

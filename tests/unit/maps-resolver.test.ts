@@ -484,14 +484,18 @@ describe("URL Resolution Pipeline (Full & Short Links)", () => {
       expect(utf8Place.extracted.placeName).toBe("東京タワー");
     }
 
-    // map_action=map complete and incomplete
+    // map_action=map complete (pinless viewport center) and incomplete
     const mapActionComplete = await resolveGoogleMapsLink(
       "https://www.google.com/maps/@?api=1&map_action=map&center=37.7749,-122.4194&zoom=15"
     );
     expect(mapActionComplete.success).toBe(true);
     if (mapActionComplete.success) {
       expect(mapActionComplete.destinationType).toBe("coordinates");
-      expect(mapActionComplete.verificationStatus).toBe("verified");
+      expect(mapActionComplete.verificationStatus).toBe("accepted_unverified");
+      expect(mapActionComplete.extracted.coordinates).toBeUndefined();
+      expect(mapActionComplete.extracted.viewportCoordinates?.source).toBe("map_center");
+      expect(mapActionComplete.plusCode.supported).toBe(false);
+      expect(mapActionComplete.appleMaps.supported).toBe(false);
     }
 
     const mapActionIncomplete = await resolveGoogleMapsLink(

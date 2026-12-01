@@ -300,13 +300,15 @@ export function generatePlusCodeFromCoordinates(
     };
   }
 
-  const minDecimals = Math.min(
-    countDecimalPlaces(coordinates.latText),
-    countDecimalPlaces(coordinates.lngText)
-  );
+  const minDecimals =
+    coordinates.precisionDecimals ??
+    Math.min(
+      countDecimalPlaces(coordinates.latText),
+      countDecimalPlaces(coordinates.lngText)
+    );
 
   // Use 11-character extra precision only when source coordinates have >= 5 decimal places (~1.1 m or finer);
-  // otherwise use 10-character standard precision (~14 m x 14 m at equator).
+  // otherwise use 10-character standard precision (~13.9 m x 13.9 m at equator).
   const codeLength =
     minDecimals >= 5 ? OLC_CODE_PRECISION_EXTRA : OLC_CODE_PRECISION_NORMAL;
   const code = encodeOpenLocationCode(
@@ -322,8 +324,14 @@ export function generatePlusCodeFromCoordinates(
 
   const note =
     minDecimals < 4
-      ? `Open Location Code (${areaDescription} at equator). Note: source coordinates have ${minDecimals} decimal place(s), so actual accuracy is limited by source precision.`
-      : `Open Location Code (${areaDescription} at equator) derived from extracted destination coordinates.`;
+      ? coordinates.precisionLabel
+        ? `Open Location Code (${areaDescription} at equator). Note: source has ${coordinates.precisionLabel}, so actual accuracy is limited by source precision.`
+        : `Open Location Code (${areaDescription} at equator). Note: source coordinates have ${minDecimals} decimal place(s), so actual accuracy is limited by source precision.`
+      : `Open Location Code (${areaDescription} at equator) derived from ${
+          coordinates.precisionLabel
+            ? `${coordinates.precisionLabel}`
+            : "extracted destination coordinates"
+        }.`;
 
   return {
     supported: true,
