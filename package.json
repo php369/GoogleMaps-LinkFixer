@@ -1,7 +1,7 @@
 {
   "name": "mapfix",
   "version": "1.0.0",
-  "description": "Open-source Google Maps link resolver and converter that turns problematic maps.app.goo.gl short links into clean, direct, shareable Google Maps URLs.",
+  "description": "Independent open-source Google Maps short link fixer that creates direct Google Maps URLs, Apple Maps alternatives, coordinates & Plus Codes.",
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",

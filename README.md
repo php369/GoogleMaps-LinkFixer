@@ -234,7 +234,7 @@ See [`.env.example`](.env.example):
 
 ## GitHub Repository Topics
 
-`google-maps`, `google-maps-link`, `google-maps-link-fixer`, `maps-app-goo-gl`, `url-resolver`, `url-converter`, `nextjs`, `typescript`, `open-source`, `utility`
+`google-maps`, `google-maps-link-fixer`, `google-maps-links`, `maps-app-goo-gl`, `apple-maps`, `plus-codes`, `open-location-code`, `url-converter`, `url-resolver`, `nextjs`, `typescript`, `open-source`, `utility`
 
 ---
 
