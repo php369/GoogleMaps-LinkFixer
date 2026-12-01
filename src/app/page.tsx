@@ -160,7 +160,10 @@ export default function HomePage() {
                 coordinates, and directions, and strips sharing clutter such as{" "}
                 <code className="font-mono text-xs">g_ep</code>,{" "}
                 <code className="font-mono text-xs">entry</code>, and{" "}
-                <code className="font-mono text-xs">shh</code>.
+                <code className="font-mono text-xs">shh</code>. When reliable
+                destination data is extracted, MapFix also offers an Apple
+                Maps link, verified coordinates, and a global Open Location Code
+                (Plus Code).
               </p>
 
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 font-mono text-xs">

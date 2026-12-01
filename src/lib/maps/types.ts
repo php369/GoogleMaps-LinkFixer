@@ -24,6 +24,50 @@ export type DestinationVerificationStatus =
 
 export type ResolutionKind = "resolved" | "direct";
 
+export type CoordinateSource =
+  | "data_pin"
+  | "query_param"
+  | "ll_param"
+  | "map_center"
+  | "viewpoint_param"
+  | "dms_path"
+  | "directions_endpoint"
+  | "viewport_at";
+
+export interface DestinationCoordinates {
+  lat: number;
+  lng: number;
+  latText: string;
+  lngText: string;
+  source: CoordinateSource;
+  zoom?: number;
+}
+
+export type AppleMapsGenerationResult =
+  | {
+      supported: true;
+      url: string;
+      kind: "place" | "search" | "directions";
+      note: string;
+    }
+  | {
+      supported: false;
+      reason: string;
+    };
+
+export type PlusCodeResult =
+  | {
+      supported: true;
+      code: string;
+      codeLength: number;
+      areaDescription: string;
+      note: string;
+    }
+  | {
+      supported: false;
+      reason: string;
+    };
+
 export type ErrorCode =
   | "INVALID_URL"
   | "UNSUPPORTED_DOMAIN"
@@ -48,13 +92,19 @@ export interface ExtractedDestination {
   placeIds?: string[];
   cid?: string;
   ftid?: string;
-  coordinates?: {
-    lat: number;
-    lng: number;
-    zoom?: number;
-  };
+  /**
+   * Reliable destination coordinates (e.g. !3d!4d pin, q=lat,lng, DMS pin, ll=).
+   * Viewport-only /@lat,lng camera centers are NEVER placed here.
+   */
+  coordinates?: DestinationCoordinates;
+  /**
+   * Map camera/viewport center from /@lat,lng,zoom when present in the URL.
+   * Used only for display context or Apple Maps search bias—never as pin coordinates or Plus Code input.
+   */
+  viewportCoordinates?: DestinationCoordinates;
   query?: string;
   placeName?: string;
+  address?: string;
   directions?: {
     origin?: string;
     destination?: string;
@@ -94,6 +144,8 @@ export interface FixSuccessResult {
   verificationStatus: DestinationVerificationStatus;
   placeVerificationNote: string;
   extracted: ExtractedDestination;
+  appleMaps: AppleMapsGenerationResult;
+  plusCode: PlusCodeResult;
   redirectCount: number;
   stages: PipelineStageResult[];
 }

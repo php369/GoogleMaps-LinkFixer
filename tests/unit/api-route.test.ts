@@ -39,7 +39,7 @@ describe("POST /api/fix route handler", () => {
         "x-forwarded-for": "10.1.1.3",
       },
       body: JSON.stringify({
-        url: "https://www.google.com/maps/place/Louvre+Museum/@48.8606111,2.337644,17z?entry=ttu",
+        url: "https://www.google.com/maps/place/Louvre+Museum/@48.8606111,2.337644,17z/data=!3m1!4b1!4m6!3m5!1s0x47e671d877937b0f:0xb975fcfa192f84d4!8m2!3d48.8606111!4d2.337644?entry=ttu",
       }),
     });
     const res = await POST(req);
@@ -48,12 +48,18 @@ describe("POST /api/fix route handler", () => {
       success: boolean;
       destinationType: string;
       directUrl: string;
+      appleMaps: { supported: boolean; url?: string };
+      plusCode: { supported: boolean; code?: string };
     };
     expect(body.success).toBe(true);
     expect(body.destinationType).toBe("place");
     expect(body.directUrl).toBe(
-      "https://www.google.com/maps/place/Louvre+Museum/@48.8606111,2.337644,17z"
+      "https://www.google.com/maps/place/Louvre+Museum/@48.8606111,2.337644,17z/data=!3m1!4b1!4m6!3m5!1s0x47e671d877937b0f:0xb975fcfa192f84d4!8m2!3d48.8606111!4d2.337644"
     );
+    expect(body.appleMaps.supported).toBe(true);
+    expect(body.appleMaps.url).toContain("https://maps.apple.com/place?coordinate=48.8606111%2C2.337644");
+    expect(body.plusCode.supported).toBe(true);
+    expect(body.plusCode.code).toMatch(/^[23456789CFGHJMPQRVWX]{8}\+[23456789CFGHJMPQRVWX]{2,3}$/);
   });
 
   it("returns safe error payload without stack traces on invalid URL or unexpected exception", async () => {

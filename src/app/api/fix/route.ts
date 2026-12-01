@@ -162,6 +162,8 @@ export async function POST(req: NextRequest) {
           verificationStatus: result.verificationStatus,
           placeVerificationNote: result.placeVerificationNote,
           extracted: result.extracted,
+          appleMaps: result.appleMaps,
+          plusCode: result.plusCode,
           redirectCount: result.redirectCount,
         },
         200,

@@ -1,3 +1,4 @@
+import { generateAppleMapsUrl } from "./apple-maps";
 import {
   classifySubmittedInput,
   isGoogleMapsPathOnGoogleDomain,
@@ -21,6 +22,7 @@ import {
   inspectMapsDestinationDetailed,
   verifyDirectOutput,
 } from "./destination";
+import { generatePlusCodeFromCoordinates } from "./plus-code";
 import {
   normalizeHostname,
   safePinnedHttpsGet,
@@ -544,6 +546,9 @@ export async function resolveGoogleMapsLink(
 
   stages.push({ stage: "output_verification", passed: true });
 
+  const appleMaps = generateAppleMapsUrl(extracted);
+  const plusCode = generatePlusCodeFromCoordinates(extracted.coordinates);
+
   return {
     success: true,
     classification: classified.classification,
@@ -555,6 +560,8 @@ export async function resolveGoogleMapsLink(
     verificationStatus: extracted.verificationStatus,
     placeVerificationNote: extracted.placeVerificationNote,
     extracted,
+    appleMaps,
+    plusCode,
     redirectCount,
     stages,
   };

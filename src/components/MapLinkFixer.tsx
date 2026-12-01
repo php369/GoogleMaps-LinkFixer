@@ -9,6 +9,7 @@ import {
   Compass,
   Copy,
   ExternalLink,
+  Grid2x2,
   Loader2,
   MapPin,
   Navigation,
@@ -17,9 +18,11 @@ import {
   X,
 } from "lucide-react";
 import type {
+  AppleMapsGenerationResult,
   DestinationType,
   DestinationVerificationStatus,
   ExtractedDestination,
+  PlusCodeResult,
   ResolutionKind,
 } from "@/lib/maps/types";
 
@@ -34,6 +37,8 @@ interface ApiSuccessResponse {
   verificationStatus: DestinationVerificationStatus;
   placeVerificationNote: string;
   extracted: ExtractedDestination;
+  appleMaps: AppleMapsGenerationResult;
+  plusCode: PlusCodeResult;
   redirectCount: number;
 }
 
@@ -47,6 +52,7 @@ interface ApiErrorResponse {
 }
 
 type ApiResponse = ApiSuccessResponse | ApiErrorResponse;
+type CopyTarget = "google" | "apple" | "coords" | "pluscode";
 
 interface MapLinkFixerProps {
   variant?: "hero" | "compact";
@@ -104,6 +110,59 @@ function getStatusPresentation(res: ApiSuccessResponse): {
   };
 }
 
+interface CopyActionButtonProps {
+  copied: boolean;
+  label: string;
+  copiedLabel?: string;
+  variant?: "primary" | "secondary";
+  className?: string;
+  onClick: () => void;
+}
+
+function CopyActionButton({
+  copied,
+  label,
+  copiedLabel = "Copied",
+  variant = "secondary",
+  className = "",
+  onClick,
+}: CopyActionButtonProps) {
+  const baseClass =
+    variant === "primary"
+      ? "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
+      : "border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]";
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-[background-color,transform] duration-150 ease-[var(--ease-out-snappy)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${baseClass} ${className}`}
+    >
+      <span className="relative h-3.5 w-3.5 shrink-0">
+        <Copy
+          className={`absolute inset-0 h-3.5 w-3.5 transition-[opacity,transform,filter] duration-200 ease-[var(--ease-crossfade)] ${
+            copied
+              ? "scale-50 opacity-0 blur-[2px]"
+              : "scale-100 opacity-100 blur-0"
+          }`}
+          strokeWidth={2}
+          aria-hidden="true"
+        />
+        <Check
+          className={`absolute inset-0 h-3.5 w-3.5 transition-[opacity,transform,filter] duration-200 ease-[var(--ease-crossfade)] ${
+            copied
+              ? "scale-100 opacity-100 blur-0"
+              : "scale-50 opacity-0 blur-[2px]"
+          }`}
+          strokeWidth={2.25}
+          aria-hidden="true"
+        />
+      </span>
+      <span>{copied ? copiedLabel : label}</span>
+    </button>
+  );
+}
+
 export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
   const inputId = useId();
   const helperId = useId();
@@ -118,7 +177,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
     message: string;
     suggestion?: string;
   } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copiedTarget, setCopiedTarget] = useState<CopyTarget | null>(null);
 
   const submitUrl = async (rawUrl: string) => {
     if (isLoading) return;
@@ -139,7 +198,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
     setIsLoading(true);
     setErrorState(null);
     setResult(null);
-    setCopied(false);
+    setCopiedTarget(null);
 
     try {
       const response = await fetch("/api/fix", {
@@ -197,13 +256,12 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
     }
   };
 
-  const handleCopy = async () => {
-    if (!result) return;
+  const copyText = async (target: CopyTarget, value: string) => {
     try {
-      await navigator.clipboard.writeText(result.directUrl);
+      await navigator.clipboard.writeText(value);
     } catch {
       const textarea = document.createElement("textarea");
-      textarea.value = result.directUrl;
+      textarea.value = value;
       textarea.setAttribute("readonly", "");
       textarea.style.position = "fixed";
       textarea.style.top = "0";
@@ -213,11 +271,11 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
       document.execCommand("copy");
       document.body.removeChild(textarea);
     }
-    setCopied(true);
+    setCopiedTarget(target);
     if (copyTimerRef.current) {
       clearTimeout(copyTimerRef.current);
     }
-    copyTimerRef.current = setTimeout(() => setCopied(false), 2200);
+    copyTimerRef.current = setTimeout(() => setCopiedTarget(null), 2200);
   };
 
   const handleReset = () => {
@@ -228,13 +286,17 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
     setUrlInput("");
     setResult(null);
     setErrorState(null);
-    setCopied(false);
+    setCopiedTarget(null);
     inputRef.current?.focus();
   };
 
   const DestMeta = result ? DESTINATION_LABELS[result.destinationType] : null;
   const DestIcon = DestMeta?.icon ?? MapPin;
   const statusUI = result ? getStatusPresentation(result) : null;
+  const destCoords = result?.extracted.coordinates;
+  const combinedCoords = destCoords
+    ? `${destCoords.latText}, ${destCoords.lngText}`
+    : null;
 
   return (
     <div
@@ -398,137 +460,286 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
         </div>
       )}
 
-      {/* Result Strip — Top Inline Action Row + Clean URL */}
+      {/* Result Container */}
       {result && DestMeta && statusUI && (
         <div
           aria-label="Processed Google Maps link"
-          className={`mt-3 rounded-xl border p-3 sm:p-3.5 ${statusUI.panelBorderClass}`}
+          className="mt-3 space-y-2.5"
         >
-          {/* Same-line status + primary actions (zero scrolling) */}
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-semibold ${statusUI.badgeClass}`}
-              >
-                <span className={`h-1.5 w-1.5 rounded-full ${statusUI.dotClass}`} />
-                {statusUI.label}
-              </span>
-
-              <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs font-medium text-[var(--text-secondary)]">
-                <DestIcon
-                  className="h-3.5 w-3.5 text-[var(--accent)]"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-                {DestMeta.label}
-              </span>
-            </div>
-
-            <div className="flex w-full items-center gap-1.5 sm:w-auto">
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white transition-[background-color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--accent-hover)] active:scale-[0.96] sm:h-9 sm:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-              >
-                <span className="relative h-3.5 w-3.5">
-                  <Copy
-                    className={`absolute inset-0 h-3.5 w-3.5 transition-[opacity,transform,filter] duration-200 ease-[var(--ease-crossfade)] ${
-                      copied
-                        ? "scale-50 opacity-0 blur-[2px]"
-                        : "scale-100 opacity-100 blur-0"
-                    }`}
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  />
-                  <Check
-                    className={`absolute inset-0 h-3.5 w-3.5 transition-[opacity,transform,filter] duration-200 ease-[var(--ease-crossfade)] ${
-                      copied
-                        ? "scale-100 opacity-100 blur-0"
-                        : "scale-50 opacity-0 blur-[2px]"
-                    }`}
-                    strokeWidth={2.25}
-                    aria-hidden="true"
-                  />
+          {/* 1. Google Maps Primary Output */}
+          <section
+            aria-label="Google Maps link"
+            className={`rounded-xl border p-3 sm:p-3.5 ${statusUI.panelBorderClass}`}
+          >
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-semibold ${statusUI.badgeClass}`}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${statusUI.dotClass}`} />
+                  {statusUI.label}
                 </span>
-                <span>{copied ? "Copied" : "Copy Fixed Link"}</span>
-              </button>
 
-              <a
-                href={result.directUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Open in Google Maps"
-                className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-[background-color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--bg-subtle)] active:scale-[0.96] sm:h-9 sm:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-              >
-                <span>Open in Maps</span>
-                <ExternalLink
-                  className="h-3.5 w-3.5 text-[var(--text-muted)]"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
+                <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs font-medium text-[var(--text-secondary)]">
+                  <DestIcon
+                    className="h-3.5 w-3.5 text-[var(--accent)]"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  {DestMeta.label}
+                </span>
+              </div>
+
+              <div className="flex w-full items-center gap-1.5 sm:w-auto">
+                <CopyActionButton
+                  copied={copiedTarget === "google"}
+                  label="Copy Fixed Link"
+                  variant="primary"
+                  className="h-11 flex-1 sm:h-9 sm:flex-none"
+                  onClick={() => copyText("google", result.directUrl)}
                 />
-              </a>
 
-              <button
-                type="button"
-                onClick={handleReset}
-                aria-label="Fix another link"
-                title="Fix another link"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] active:scale-[0.96] sm:h-9 sm:w-9 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-              >
-                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-              </button>
+                <a
+                  href={result.directUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open in Google Maps"
+                  className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-[background-color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--bg-subtle)] active:scale-[0.96] sm:h-9 sm:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                >
+                  <span>Open in Maps</span>
+                  <ExternalLink
+                    className="h-3.5 w-3.5 text-[var(--text-muted)]"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  aria-label="Fix another link"
+                  title="Fix another link"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] active:scale-[0.96] sm:h-9 sm:w-9 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </div>
             </div>
-          </div>
 
-          {/* Clean Direct URL */}
-          <div className="mt-2.5 max-h-24 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 font-mono text-xs break-all text-[var(--text-primary)] select-all">
-            {result.directUrl}
-          </div>
+            <div className="mt-2.5 max-h-24 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 font-mono text-xs break-all text-[var(--text-primary)] select-all">
+              {result.directUrl}
+            </div>
 
-          {/* Compact single-line extracted facts + verification note */}
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--text-secondary)]">
-            {result.extracted.placeName && (
-              <span className="truncate max-w-full">
-                <strong className="font-medium text-[var(--text-primary)]">Place:</strong>{" "}
-                {result.extracted.placeName}
-              </span>
-            )}
-            {result.extracted.coordinates && (
-              <span className="font-mono tabular-nums">
-                {result.extracted.coordinates.lat.toFixed(5)},{" "}
-                {result.extracted.coordinates.lng.toFixed(5)}
-              </span>
-            )}
-            {result.extracted.placeIds && result.extracted.placeIds.length > 1 ? (
-              <span className="font-mono tabular-nums">
-                Shortlist: {result.extracted.placeIds.length} Place IDs
-              </span>
-            ) : (
-              result.extracted.placeId && (
-                <span className="font-mono">ID: {result.extracted.placeId}</span>
-              )
-            )}
-            {result.extracted.directions?.destination && (
-              <span>
-                {result.extracted.directions.origin
-                  ? `${result.extracted.directions.origin} → `
-                  : ""}
-                {result.extracted.directions.destination}
-              </span>
-            )}
-            {result.extracted.strippedTrackingParams.length > 0 && (
-              <span className="text-[var(--text-muted)]">
-                Cleaned {result.extracted.strippedTrackingParams.length} tracking{" "}
-                {result.extracted.strippedTrackingParams.length === 1
-                  ? "param"
-                  : "params"}
-              </span>
-            )}
-          </div>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--text-secondary)]">
+              {result.extracted.placeName && (
+                <span className="max-w-full truncate">
+                  <strong className="font-medium text-[var(--text-primary)]">Place:</strong>{" "}
+                  {result.extracted.placeName}
+                </span>
+              )}
+              {result.extracted.address && (
+                <span className="max-w-full truncate">
+                  <strong className="font-medium text-[var(--text-primary)]">Address:</strong>{" "}
+                  {result.extracted.address}
+                </span>
+              )}
+              {result.extracted.placeIds && result.extracted.placeIds.length > 1 ? (
+                <span className="font-mono tabular-nums">
+                  Shortlist: {result.extracted.placeIds.length} Place IDs
+                </span>
+              ) : (
+                result.extracted.placeId && (
+                  <span className="font-mono">ID: {result.extracted.placeId}</span>
+                )
+              )}
+              {result.extracted.directions?.destination && (
+                <span>
+                  {result.extracted.directions.origin
+                    ? `${result.extracted.directions.origin} → `
+                    : ""}
+                  {result.extracted.directions.destination}
+                </span>
+              )}
+              {result.extracted.strippedTrackingParams.length > 0 && (
+                <span className="text-[var(--text-muted)]">
+                  Cleaned {result.extracted.strippedTrackingParams.length} tracking{" "}
+                  {result.extracted.strippedTrackingParams.length === 1
+                    ? "param"
+                    : "params"}
+                </span>
+              )}
+            </div>
 
-          <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
-            {result.placeVerificationNote}
-          </p>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+              {result.placeVerificationNote}
+            </p>
+          </section>
+
+          {/* 2. Apple Maps Output */}
+          {result.appleMaps.supported ? (
+            <section
+              aria-label="Apple Maps link"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 sm:p-3.5"
+            >
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                    <Compass
+                      className="h-3.5 w-3.5 text-[var(--text-secondary)]"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    Apple Maps
+                  </span>
+                  <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                    {result.appleMaps.kind}
+                  </span>
+                </div>
+
+                <div className="flex w-full items-center gap-1.5 sm:w-auto">
+                  <CopyActionButton
+                    copied={copiedTarget === "apple"}
+                    label="Copy Apple Link"
+                    className="h-10 flex-1 sm:h-8 sm:flex-none"
+                    onClick={() => {
+                      if (result.appleMaps.supported) {
+                        void copyText("apple", result.appleMaps.url);
+                      }
+                    }}
+                  />
+                  <a
+                    href={result.appleMaps.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-[background-color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--bg-subtle)] active:scale-[0.96] sm:h-8 sm:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                  >
+                    <span>Open in Apple Maps</span>
+                    <ExternalLink
+                      className="h-3.5 w-3.5 text-[var(--text-muted)]"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </a>
+                </div>
+              </div>
+
+              <div className="mt-2 max-h-20 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-xs break-all text-[var(--text-secondary)] select-all">
+                {result.appleMaps.url}
+              </div>
+
+              <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+                {result.appleMaps.note}
+              </p>
+            </section>
+          ) : (
+            <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-xs text-[var(--text-muted)]">
+              <strong className="font-medium text-[var(--text-secondary)]">
+                Apple Maps unavailable:
+              </strong>{" "}
+              {result.appleMaps.reason}
+            </p>
+          )}
+
+          {/* 3 & 4. Verified Destination Coordinates & Plus Code */}
+          {destCoords && combinedCoords ? (
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <section
+                aria-label="Geographic coordinates"
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 sm:p-3.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                    <MapPin
+                      className="h-3.5 w-3.5 text-[var(--accent)]"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    Coordinates
+                  </span>
+                  <CopyActionButton
+                    copied={copiedTarget === "coords"}
+                    label="Copy Coordinates"
+                    className="h-9 sm:h-7"
+                    onClick={() => copyText("coords", combinedCoords)}
+                  />
+                </div>
+
+                <dl className="mt-2 grid grid-cols-2 gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs">
+                  <div>
+                    <dt className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                      Latitude
+                    </dt>
+                    <dd className="mt-0.5 font-mono font-medium tabular-nums text-[var(--text-primary)]">
+                      {destCoords.latText}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                      Longitude
+                    </dt>
+                    <dd className="mt-0.5 font-mono font-medium tabular-nums text-[var(--text-primary)]">
+                      {destCoords.lngText}
+                    </dd>
+                  </div>
+                </dl>
+
+                <p className="mt-1.5 font-mono text-[11px] tabular-nums text-[var(--text-secondary)] select-all">
+                  {combinedCoords}
+                </p>
+              </section>
+
+              {result.plusCode.supported && (
+                <section
+                  aria-label="Open Location Code Plus Code"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 sm:p-3.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      title="Open Location Code (Plus Code): a global grid-based location identifier representing an area."
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]"
+                    >
+                      <Grid2x2
+                        className="h-3.5 w-3.5 text-[var(--accent)]"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      Plus Code
+                    </span>
+                    <CopyActionButton
+                      copied={copiedTarget === "pluscode"}
+                      label="Copy Plus Code"
+                      className="h-9 sm:h-7"
+                      onClick={() => {
+                        if (result.plusCode.supported) {
+                          void copyText("pluscode", result.plusCode.code);
+                        }
+                      }}
+                    />
+                  </div>
+
+                  <div className="mt-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-sm font-semibold tracking-wider text-[var(--text-primary)] select-all">
+                    {result.plusCode.code}
+                  </div>
+
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+                    {result.plusCode.note}
+                  </p>
+                </section>
+              )}
+            </div>
+          ) : (
+            result.extracted.viewportCoordinates && (
+              <p className="px-1 text-[11px] text-[var(--text-muted)]">
+                Viewport camera center (
+                <span className="font-mono tabular-nums">
+                  {result.extracted.viewportCoordinates.latText},{" "}
+                  {result.extracted.viewportCoordinates.lngText}
+                </span>
+                ) is not a verified destination pin, so destination coordinates
+                and Plus Code are withheld.
+              </p>
+            )
+          )}
         </div>
       )}
     </div>

@@ -13,6 +13,8 @@ When shortened Google Maps URLs (`maps.app.goo.gl` or legacy `goo.gl/maps`) stal
 ## Features
 
 - **Server-Side Short Link Expansion:** Resolves `https://maps.app.goo.gl/...` and legacy `https://goo.gl/maps/...` links without browser extensions, accounts, or Google Maps API keys.
+- **Apple Maps Conversion (When Supported):** Generates valid `https://maps.apple.com/...` URLs from extracted coordinates, place names, addresses, search queries, or directions—while explicitly indicating when a Google Place ID-only or incomplete URL cannot be converted accurately.
+- **Verified Coordinates & Open Location Code (Plus Codes):** Preserves verified destination coordinates with original decimal precision (strictly separate from viewport-only `/@lat,lng` map centers) and encodes global Plus Codes using Google's official open-source Open Location Code algorithm.
 - **Destination Semantics Preservation:** Distinguishes **Place**, **Directions** (including incomplete `/maps/dir/?api=1` links), **Search**, **Coordinates / Dropped Pin** (including `0,0` and DMS coordinates), **Shortlists** (`map_action=shortlist&place_ids=...`), and **Placelists** (`/maps/placelists/list/...`)—never flattening routes or dropped pins into generic text searches.
 - **Tracking Clutter Removal:** Strips share-sheet parameters (`g_ep`, `g_st`, `entry`, `lucs`, `skid`, `coh`, `shh`, `shs`, `shorturl`, `utm_*`, `fbclid`, `gclid`) while keeping Place IDs (`query_place_id`, `place_id`, `ftid`, `cid`), coordinates, and route parameters intact.
 - **Transparent Status Labeling:** Clearly communicates whether a link was **Resolved / Verified Structure**, **Accepted · Unverified**, **Incomplete**, or **Rejected**.
@@ -93,6 +95,8 @@ Unsupported domains, deceptive lookalikes (e.g., `google.com.example.org`), non-
 ### Known Limitations
 - **Google Anti-Bot / Consent Walls:** Google servers may occasionally respond to datacenter IPs with HTTP 429/403, a CAPTCHA, or a consent interstitial. MapFix reports these honestly and never fabricates a destination.
 - **No Google Places API Calls:** MapFix verifies URL structure and identifiers (`ChIJ...`, `ftid`, coordinates), not real-world business existence or opening hours.
+- **Apple Maps Conversion Boundaries:** Google Place IDs (`ChIJ...`) and Feature IDs (`ftid`) are not interchangeable with Apple Place IDs. Apple Maps URLs are generated only when usable coordinates, place names, addresses, search queries, or routes are present, and Apple Maps may resolve a business or search differently from Google Maps.
+- **Plus Code Precision:** Global Open Location Codes are computed locally from verified destination coordinates (never viewport-only `/@lat,lng` camera centers) and cannot exceed the precision present in the source URL.
 
 See [`SECURITY.md`](SECURITY.md) for vulnerability reporting instructions.
 

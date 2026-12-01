@@ -1,3 +1,4 @@
+export { generateAppleMapsUrl } from "./apple-maps";
 export { classifySubmittedInput } from "./classifier";
 export {
   ALL_ALLOWED_HOSTS,
@@ -10,11 +11,30 @@ export {
   REQUEST_TIMEOUT_MS,
 } from "./constants";
 export {
+  buildDestinationCoordinates,
+  countDecimalPlaces,
+  formatPreservedCoordinate,
+  inspectCoordinatePair,
+  inspectDmsCoordinatePair,
+  isValidLatitude,
+  isValidLongitude,
+} from "./coordinates";
+export {
   buildDirectMapsUrl,
   inspectMapsDestination,
   inspectMapsDestinationDetailed,
+  splitPlaceNameAndAddress,
   verifyDirectOutput,
 } from "./destination";
+export {
+  decodeOpenLocationCode,
+  encodeOpenLocationCode,
+  generatePlusCodeFromCoordinates,
+  isFullOpenLocationCode,
+  isValidOpenLocationCode,
+  OLC_CODE_PRECISION_EXTRA,
+  OLC_CODE_PRECISION_NORMAL,
+} from "./plus-code";
 export { defaultApiRateLimiter, SlidingWindowRateLimiter } from "./rate-limit";
 export { resolveGoogleMapsLink } from "./resolver";
 export type { ResolveOptions } from "./resolver";
@@ -29,6 +49,9 @@ export {
   SecurityValidationError,
 } from "./security";
 export type {
+  AppleMapsGenerationResult,
+  CoordinateSource,
+  DestinationCoordinates,
   DestinationType,
   DestinationVerificationStatus,
   DnsResolver,
@@ -40,6 +63,7 @@ export type {
   HttpResponseData,
   InputClassification,
   PipelineStageResult,
+  PlusCodeResult,
   ResolutionKind,
   SafeHttpFetcher,
 } from "./types";

@@ -343,7 +343,14 @@ describe("URL Resolution Pipeline (Full & Short Links)", () => {
     if (zeroZero.success) {
       expect(zeroZero.destinationType).toBe("coordinates");
       expect(zeroZero.verificationStatus).toBe("verified");
-      expect(zeroZero.extracted.coordinates).toEqual({ lat: 0, lng: 0 });
+      expect(zeroZero.extracted.coordinates).toEqual({
+        lat: 0,
+        lng: 0,
+        latText: "0",
+        lngText: "0",
+        source: "query_param",
+      });
+      expect(zeroZero.plusCode.supported).toBe(true);
     }
 
     const zeroViewport = await resolveGoogleMapsLink(
@@ -351,11 +358,16 @@ describe("URL Resolution Pipeline (Full & Short Links)", () => {
     );
     expect(zeroViewport.success).toBe(true);
     if (zeroViewport.success) {
-      expect(zeroViewport.extracted.coordinates).toEqual({
+      expect(zeroViewport.extracted.coordinates).toBeUndefined();
+      expect(zeroViewport.extracted.viewportCoordinates).toEqual({
         lat: 0,
         lng: 0,
+        latText: "0",
+        lngText: "0",
+        source: "viewport_at",
         zoom: 4,
       });
+      expect(zeroViewport.plusCode.supported).toBe(false);
     }
 
     // Legitimate numeric-containing text search must still work
