@@ -2,13 +2,28 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { MapLinkFixer } from "@/components/MapLinkFixer";
+import { GOOGLE_DISCLAIMER, SITE_BRAND } from "@/lib/site";
+
+const TITLE = "Terms of Use";
+const DESCRIPTION =
+  "Terms of Use for MapFix – Google Maps Link Fixer, an independent open-source Google Maps short link resolver and URL converter.";
 
 export const metadata: Metadata = {
-  title: "Terms of Use",
-  description:
-    "Terms of Use for MapFix, an independent open-source Google Maps link resolver and converter.",
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: {
     canonical: "/terms",
+  },
+  openGraph: {
+    type: "website",
+    title: `${TITLE} | ${SITE_BRAND}`,
+    description: DESCRIPTION,
+    url: "/terms",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${TITLE} | ${SITE_BRAND}`,
+    description: DESCRIPTION,
   },
 };
 
@@ -20,7 +35,7 @@ export default function TermsPage() {
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>Back to MapFix tool</span>
+        <span>Back to {SITE_BRAND}</span>
       </Link>
 
       <article className="mt-6 space-y-6">
@@ -42,10 +57,8 @@ export default function TermsPage() {
             1. Independent utility &amp; no Google affiliation
           </h2>
           <p>
-            MapFix is an independent utility and is not affiliated with,
-            endorsed by, or sponsored by Google LLC. &ldquo;Google Maps&rdquo; is
-            a trademark of Google LLC, referenced strictly to describe URL
-            compatibility.
+            {GOOGLE_DISCLAIMER} &ldquo;Google Maps&rdquo; is a trademark of
+            Google LLC, referenced strictly to describe URL compatibility.
           </p>
         </section>
 
@@ -54,13 +67,13 @@ export default function TermsPage() {
             2. No guarantee of link resolution or place verification
           </h2>
           <p>
-            MapFix is provided &ldquo;as is&rdquo; without warranties of any
-            kind. Because short-link resolution depends on external third-party
-            responses from Google infrastructure, MapFix cannot guarantee that
-            every shortened link will resolve successfully or remain available
-            over time. Furthermore, MapFix verifies URL structure only and does
-            not independently verify whether any real-world business or location
-            exists or is currently open.
+            {SITE_BRAND} is provided &ldquo;as is&rdquo; without warranties of
+            any kind. Because short-link resolution depends on external
+            third-party responses from Google infrastructure, MapFix cannot
+            guarantee that every shortened link will resolve successfully or
+            remain available over time. Furthermore, MapFix verifies URL
+            structure only and does not independently verify whether any
+            real-world business or location exists or is currently open.
           </p>
         </section>
 

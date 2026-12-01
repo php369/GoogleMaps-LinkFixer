@@ -2,14 +2,35 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { MapLinkFixer } from "@/components/MapLinkFixer";
-import { GITHUB_REPO_URL } from "@/lib/site";
+import {
+  GITHUB_REPO_URL,
+  GOOGLE_DISCLAIMER,
+  SITE_BRAND,
+  SITE_PRIMARY_DESCRIPTION,
+} from "@/lib/site";
+
+const TITLE = "About MapFix – Google Maps Link Fixer";
+const DESCRIPTION =
+  "Learn about MapFix – Google Maps Link Fixer, an independent free open-source utility that resolves Google Maps short links into direct URLs.";
 
 export const metadata: Metadata = {
-  title: "About MapFix",
-  description:
-    "Learn about MapFix, an independent open-source utility for converting Google Maps short links into clean, direct, shareable URLs.",
+  title: {
+    absolute: TITLE,
+  },
+  description: DESCRIPTION,
   alternates: {
     canonical: "/about",
+  },
+  openGraph: {
+    type: "website",
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/about",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
   },
 };
 
@@ -21,22 +42,32 @@ export default function AboutPage() {
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>Back to MapFix tool</span>
+        <span>Back to {SITE_BRAND}</span>
       </Link>
 
       <article className="mt-6 space-y-6">
         <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-          About MapFix
+          About {SITE_BRAND}
         </h1>
 
         <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-          MapFix is a free, open-source web utility built to make sharing
-          Google Maps locations more reliable. When a{" "}
+          {SITE_PRIMARY_DESCRIPTION} When a{" "}
           <code className="font-mono text-sm">maps.app.goo.gl</code> or{" "}
           <code className="font-mono text-sm">goo.gl/maps</code> short link
-          hangs or behaves inconsistently across devices and browsers, MapFix
-          resolves it server-side and returns a clean, direct{" "}
-          <code className="font-mono text-sm">www.google.com/maps</code> link.
+          stalls in an embedded browser or behaves inconsistently across
+          devices, MapFix resolves it server-side and returns a clean, direct{" "}
+          <code className="font-mono text-sm">www.google.com/maps</code> URL.
+        </p>
+
+        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          Note: Several unrelated tools and services exist under the name
+          &ldquo;MapFix.&rdquo; This open-source project specifically refers to{" "}
+          <strong className="text-[var(--text-primary)]">{SITE_BRAND}</strong>,
+          hosted at{" "}
+          <code className="font-mono text-xs">
+            google-maps-link-fixer.vercel.app
+          </code>
+          .
         </p>
 
         <section aria-label="Interactive Google Maps link fixer">
@@ -50,7 +81,7 @@ export default function AboutPage() {
           <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">
             <li>
               <strong className="text-[var(--text-primary)]">
-                Zero accounts or tracking:
+                Zero accounts or link storage:
               </strong>{" "}
               No login, no database of submitted links, and no advertising
               cookies.
@@ -87,9 +118,29 @@ export default function AboutPage() {
           </ul>
         </section>
 
+        <nav
+          aria-label="Helpful links"
+          className="flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--border-subtle)] pt-4 text-sm"
+        >
+          <Link
+            href="/how-to-fix-google-maps-links"
+            className="text-[var(--accent)] hover:underline"
+          >
+            How to Fix Google Maps Links
+          </Link>
+          <Link
+            href="/privacy"
+            className="text-[var(--accent)] hover:underline"
+          >
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="text-[var(--accent)] hover:underline">
+            Terms of Use
+          </Link>
+        </nav>
+
         <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-xs leading-relaxed text-[var(--text-muted)]">
-          MapFix is an independent utility and is not affiliated with, endorsed
-          by, or sponsored by Google LLC.
+          {GOOGLE_DISCLAIMER}
         </p>
       </article>
     </div>

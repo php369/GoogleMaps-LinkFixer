@@ -1,5 +1,9 @@
 import Link from "next/link";
-import { GITHUB_REPO_URL, SITE_NAME } from "@/lib/site";
+import {
+  GITHUB_REPO_URL,
+  GOOGLE_DISCLAIMER,
+  SITE_BRAND,
+} from "@/lib/site";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
@@ -10,11 +14,10 @@ export function SiteFooter() {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-md space-y-2">
             <p className="text-sm font-semibold text-[var(--text-primary)]">
-              {SITE_NAME}
+              {SITE_BRAND}
             </p>
             <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-              MapFix is an independent utility and is not affiliated with,
-              endorsed by, or sponsored by Google LLC.
+              {GOOGLE_DISCLAIMER}
             </p>
             <p className="text-xs text-[var(--text-muted)]">
               Open-source software released under the MIT License. &copy; {year}{" "}

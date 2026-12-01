@@ -3,7 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getSiteUrl, SITE_NAME } from "@/lib/site";
+import { getSiteUrl, SITE_BRAND } from "@/lib/site";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -22,15 +22,19 @@ const siteUrl = getSiteUrl();
 const googleVerification =
   process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || undefined;
 
+const HOMEPAGE_TITLE =
+  "Google Maps Link Fixer – Fix & Convert Maps Short Links | MapFix";
+const HOMEPAGE_DESCRIPTION =
+  "Fix Google Maps short links that won't open. Convert supported maps.app.goo.gl URLs into direct, shareable Google Maps links. Free, secure and no installation required.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Google Maps Link Fixer – Fix & Convert Maps Short Links | MapFix",
-    template: `%s | ${SITE_NAME}`,
+    default: HOMEPAGE_TITLE,
+    template: `%s | ${SITE_BRAND}`,
   },
-  description:
-    "Fix Google Maps short links that won't open. Convert maps.app.goo.gl links into direct, shareable Google Maps URLs. Free, fast, and no installation required.",
-  applicationName: SITE_NAME,
+  description: HOMEPAGE_DESCRIPTION,
+  applicationName: SITE_BRAND,
   alternates: {
     canonical: "/",
   },
@@ -48,16 +52,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "/",
-    siteName: SITE_NAME,
-    title: "Google Maps Link Fixer – Fix & Convert Maps Short Links | MapFix",
-    description:
-      "Convert problematic maps.app.goo.gl and goo.gl/maps short links into clean, direct, shareable Google Maps URLs.",
+    siteName: SITE_BRAND,
+    title: HOMEPAGE_TITLE,
+    description: HOMEPAGE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Google Maps Link Fixer – Fix & Convert Maps Short Links | MapFix",
-    description:
-      "Convert Google Maps short links into direct, shareable location URLs. Free, open-source, and private.",
+    title: HOMEPAGE_TITLE,
+    description: HOMEPAGE_DESCRIPTION,
   },
   verification: googleVerification ? { google: googleVerification } : undefined,
 };

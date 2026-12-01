@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GITHUB_REPO_URL, SITE_NAME } from "@/lib/site";
+import { GITHUB_REPO_URL, SITE_NAME, SITE_SHORT_DESCRIPTION } from "@/lib/site";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function SiteHeader() {
@@ -12,7 +12,7 @@ export function SiteHeader() {
         >
           <span
             aria-hidden="true"
-            className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent)] text-white shadow-xs"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-white shadow-xs"
           >
             <svg
               viewBox="0 0 24 24"
@@ -27,7 +27,12 @@ export function SiteHeader() {
               <path d="m9.5 11 1.7 1.7 3.5-3.5" />
             </svg>
           </span>
-          <span className="text-base font-bold tracking-tight">{SITE_NAME}</span>
+          <span className="flex items-baseline gap-2">
+            <span className="text-base font-bold tracking-tight">{SITE_NAME}</span>
+            <span className="hidden text-xs font-medium text-[var(--text-muted)] md:inline">
+              {SITE_SHORT_DESCRIPTION}
+            </span>
+          </span>
         </Link>
 
         <nav aria-label="Primary navigation" className="flex items-center gap-0.5 sm:gap-2">

@@ -1,10 +1,23 @@
-# MapFix
+# MapFix – Google Maps Link Fixer
 
-**Fix and convert Google Maps short links into clean, direct, shareable location URLs.**
+**An independent, free, open-source utility that resolves supported Google Maps short links and converts them into direct, shareable Google Maps URLs.**
 
-MapFix is a free, open-source, privacy-focused web utility built with Next.js and TypeScript. When shortened Google Maps URLs (`maps.app.goo.gl` or legacy `goo.gl/maps`) stall in embedded webviews, fail to redirect, or behave inconsistently across devices, MapFix resolves the redirect server-side, validates the destination structure, strips share-sheet tracking parameters, and generates a clean, direct `www.google.com/maps` link.
+**Live Site:** [https://google-maps-link-fixer.vercel.app/](https://google-maps-link-fixer.vercel.app/)
+
+When shortened Google Maps URLs (`maps.app.goo.gl` or legacy `goo.gl/maps`) stall in embedded webviews, fail to redirect across browsers, or get stuck loading on iPhone or desktop, MapFix resolves the redirect server-side, inspects the destination structure, strips share-sheet tracking parameters, and outputs a clean, direct `https://www.google.com/maps...` link.
 
 > **Disclaimer:** MapFix is an independent utility and is not affiliated with, endorsed by, or sponsored by Google LLC.
+
+---
+
+## Features
+
+- **Server-Side Short Link Expansion:** Resolves `https://maps.app.goo.gl/...` and legacy `https://goo.gl/maps/...` links without browser extensions, accounts, or Google Maps API keys.
+- **Destination Semantics Preservation:** Distinguishes **Place**, **Directions** (including incomplete `/maps/dir/?api=1` links), **Search**, **Coordinates / Dropped Pin** (including `0,0` and DMS coordinates), **Shortlists** (`map_action=shortlist&place_ids=...`), and **Placelists** (`/maps/placelists/list/...`)—never flattening routes or dropped pins into generic text searches.
+- **Tracking Clutter Removal:** Strips share-sheet parameters (`g_ep`, `g_st`, `entry`, `lucs`, `skid`, `coh`, `shh`, `shs`, `shorturl`, `utm_*`, `fbclid`, `gclid`) while keeping Place IDs (`query_place_id`, `place_id`, `ftid`, `cid`), coordinates, and route parameters intact.
+- **Transparent Status Labeling:** Clearly communicates whether a link was **Resolved / Verified Structure**, **Accepted · Unverified**, **Incomplete**, or **Rejected**.
+- **10-Stage Validation & SSRF Defense:** Strict hostname allowlisting, HTTPS-only outbound requests, DNS resolution validation with socket IP pinning, redirect-loop detection, hop caps, payload/response size limits, and per-instance IP rate limiting.
+- **SEO & Accessibility Ready:** Server-rendered informational guides, Next.js Metadata API, `sitemap.xml`, `robots.txt`, dynamic Open Graph image (`Paste → Resolve → Copy`), JSON-LD (`WebSite`, `WebApplication`, `FAQPage`), WCAG-oriented focus/ARIA support, and default light mode with optional dark mode toggle.
 
 ---
 
@@ -12,20 +25,9 @@ MapFix is a free, open-source, privacy-focused web utility built with Next.js an
 
 Add screenshots of the deployed application here before publishing releases:
 
-- **Homepage & Link Fixer (`hero`):** `<!-- TODO: Add docs/screenshots/home-light.png -->`
-- **Resolved Destination Readout:** `<!-- TODO: Add docs/screenshots/resolved-result.png -->`
+- **Homepage & Link Fixer:** `<!-- TODO: Add docs/screenshots/home-light.png -->`
+- **Inline Result & Action Bar:** `<!-- TODO: Add docs/screenshots/resolved-result.png -->`
 - **Dark Mode View:** `<!-- TODO: Add docs/screenshots/home-dark.png -->`
-
----
-
-## Features
-
-- **Server-Side Short Link Resolution:** Expands `https://maps.app.goo.gl/...` and legacy `https://goo.gl/maps/...` URLs without browser extensions, accounts, or Google Maps API keys.
-- **Destination Semantics Preservation:** Distinguishes between **Place**, **Directions**, **Search**, **Coordinates / Dropped Pin**, and **Other Maps destinations**—never flattening routes or dropped pins into unrelated text searches.
-- **Tracking Clutter Removal:** Strips sharing/tracking parameters (`g_ep`, `g_st`, `entry`, `lucs`, `skid`, `coh`, `shorturl`, `utm_*`, `fbclid`, `gclid`) while keeping Place IDs, coordinates, queries, and route waypoints intact.
-- **10-Stage Validation & SSRF Protection:** Strict hostname allowlisting, HTTPS-only outbound requests, DNS resolution verification with IP pinning against DNS rebinding, redirect-loop detection, hop caps, response-size caps, and IP rate limiting.
-- **Honest Failure Handling:** Never fabricates a destination or returns the original short link as fixed when Google blocks automated requests, returns a CAPTCHA/consent screen, or times out.
-- **SEO & Accessibility Ready:** Server-rendered informational pages, Next.js Metadata API, `sitemap.xml`, `robots.txt`, JSON-LD (`WebSite`, `WebApplication`, `FAQPage`), WCAG 2.2 AA-oriented focus/ARIA support, and light/dark mode.
 
 ---
 
@@ -35,6 +37,7 @@ Add screenshots of the deployed application here before publishing releases:
 - **Language:** TypeScript (strict mode)
 - **Styling:** Tailwind CSS v4
 - **Icons:** Lucide React
+- **Analytics:** Cookieless Vercel Web Analytics (`@vercel/analytics/next`)
 - **Runtime:** Node.js (for `POST /api/fix` SSRF-safe HTTPS resolution)
 - **Testing:** Vitest
 - **Package Manager:** pnpm
@@ -61,10 +64,40 @@ flowchart LR
 
 ---
 
-## Local Development & Installation
+## Supported URL Formats
+
+| Format | Example | Support |
+| --- | --- | --- |
+| Modern Short Link | `https://maps.app.goo.gl/...` | Resolved server-side via HTTPS redirects |
+| Legacy Short Link | `https://goo.gl/maps/...` | Resolved server-side (`/maps/` path required) |
+| Full Maps URL | `https://www.google.com/maps/...` & `https://google.com/maps/...` | Validated, inspected, and cleaned directly |
+| Classic Subdomain | `https://maps.google.com/...` | Normalized to `www.google.com/maps` and cleaned |
+
+Unsupported domains, deceptive lookalikes (e.g., `google.com.example.org`), non-Maps Google services (e.g., `google.com/search`, `goo.gl/forms`), embedded credentials, non-443 ports, and non-HTTPS schemes are rejected.
+
+---
+
+## Security Model & Known Limitations
+
+### Security Controls
+1. **Strict Hostname Allowlisting:** Only `maps.app.goo.gl`, `goo.gl/maps/...`, `google.com/maps/...`, `www.google.com/maps/...`, and `maps.google.com` are accepted. Punycode/IDN homographs and IP literals are rejected.
+2. **HTTPS-Only Outbound Requests:** Non-HTTPS inputs and HTTP redirect downgrades are rejected.
+3. **DNS Rebinding & Private IP Blocking:** Before connecting, `resolveAndVerifyPublicIps` verifies every A/AAAA record is a public, routable IP (blocking loopback, RFC1918, CGNAT `100.64.0.0/10`, link-local/cloud metadata `169.254.169.254`, ULA, multicast, and IPv4-mapped IPv6) and pins the socket directly to the verified IP.
+4. **Hop, Time, and Size Caps:** Maximum 8 redirect hops, 8-second request timeout, 256 KB upstream response limit, and 4 KB JSON request body limit.
+5. **Zero Persistence & Safe Errors:** Submitted URLs are never stored in a database or logged by the application; API errors never expose stack traces.
+6. **Rate Limiting (Serverless Caveat):** `/api/fix` applies a sliding-window in-memory IP rate limiter (`20 req/min`). Because Vercel executes serverless functions across ephemeral instances, this rate limiter is **per active instance**—it mitigates single-instance bursts without external Redis/DB dependencies, and is **not** globally consistent distributed rate limiting.
+
+### Known Limitations
+- **Google Anti-Bot / Consent Walls:** Google servers may occasionally respond to datacenter IPs with HTTP 429/403, a CAPTCHA, or a consent interstitial. MapFix reports these honestly and never fabricates a destination.
+- **No Google Places API Calls:** MapFix verifies URL structure and identifiers (`ChIJ...`, `ftid`, coordinates), not real-world business existence or opening hours.
+
+See [`SECURITY.md`](SECURITY.md) for vulnerability reporting instructions.
+
+---
+
+## Local Development
 
 ### Prerequisites
-
 - Node.js `>= 20.0.0`
 - `pnpm` (`corepack enable` or `npm install -g pnpm`)
 
@@ -78,18 +111,18 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000).
 
 ### Verification Scripts
 
 ```bash
-pnpm lint         # Run ESLint across the codebase
-pnpm typecheck    # Run TypeScript compiler check (tsc --noEmit)
-pnpm test         # Run deterministic unit tests with mocked network responses
-pnpm build        # Verify Next.js production build
+pnpm lint         # ESLint check
+pnpm typecheck    # TypeScript strict check (tsc --noEmit)
+pnpm test         # Deterministic unit tests with mocked network responses
+pnpm build        # Next.js production build (next build --webpack)
 ```
 
-Optional live integration check against real Google Maps short links (kept separate from CI because Google responses can vary or rate-limit):
+Optional live integration check against real Google Maps short links (excluded from CI):
 
 ```bash
 pnpm test:integration
@@ -103,10 +136,8 @@ See [`.env.example`](.env.example):
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | No | `https://google-maps-link-fixer.vercel.app` | Canonical base URL used for metadata, canonical links, `sitemap.xml`, `robots.txt`, and JSON-LD. |
-| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | No | — | Optional Google Search Console HTML meta verification token. |
-
-No database credentials or Google Maps API keys are required.
+| `NEXT_PUBLIC_SITE_URL` | No | `https://google-maps-link-fixer.vercel.app` | Canonical base URL for metadata, canonical tags, `sitemap.xml`, `robots.txt`, and JSON-LD. |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | No | — | Google Search Console HTML meta verification token (value of `content="..."`). |
 
 ---
 
@@ -114,27 +145,27 @@ No database credentials or Google Maps API keys are required.
 
 ### `POST /api/fix`
 
-**Request Headers:**
-`Content-Type: application/json`
+**Headers:** `Content-Type: application/json`
 
-**Request Body:**
+**Request:**
 ```json
 {
   "url": "https://maps.app.goo.gl/example"
 }
 ```
 
-**Success Response (`200 OK`):**
+**Success (`200 OK`):**
 ```json
 {
   "success": true,
   "classification": "VALID_SHORT_MAPS_URL",
+  "resolutionKind": "resolved",
   "originalUrl": "https://maps.app.goo.gl/example",
   "resolvedUrl": "https://www.google.com/maps/place/...",
   "directUrl": "https://www.google.com/maps/place/...",
   "destinationType": "place",
   "verificationStatus": "verified",
-  "placeVerificationNote": "URL destination structure verified. Real-world place existence is not independently verified without Google Places API access.",
+  "placeVerificationNote": "Destination identifiers extracted from URL. Real-world place existence is not checked against the Google Places API.",
   "extracted": {
     "type": "place",
     "verificationStatus": "verified",
@@ -146,7 +177,7 @@ No database credentials or Google Maps API keys are required.
 }
 ```
 
-**Failure Response (`4xx` / `5xx`):**
+**Failure (`4xx` / `5xx`):**
 ```json
 {
   "success": false,
@@ -163,54 +194,21 @@ No database credentials or Google Maps API keys are required.
 
 ---
 
-## Security Considerations
+## Google Search Console & Vercel Setup
 
-Because MapFix accepts user-supplied URLs and performs outbound server-side HTTP requests, SSRF and abuse controls are built directly into the resolution engine:
-
-1. **Strict Hostname Allowlisting:** Only `maps.app.goo.gl`, `goo.gl/maps/...`, `google.com/maps/...`, `www.google.com/maps/...`, and `maps.google.com` are accepted. Punycode/IDN homographs, embedded credentials, non-standard ports, and deceptive domains (e.g., `google.com.example.org`) are rejected.
-2. **HTTPS-Only Outbound Requests:** Non-HTTPS inputs and HTTP redirect downgrades are rejected.
-3. **DNS Rebinding & Private IP Blocking:** Before connecting, `resolveAndVerifyPublicIps` verifies all A/AAAA records are public, routable IPs (blocking loopback, RFC1918, CGNAT, link-local/cloud metadata `169.254.169.254`, ULA, and IPv4-mapped IPv6) and pins the socket directly to the verified IP.
-4. **Hop, Time, and Size Caps:** Maximum 8 redirect hops, 8-second request timeout, 256 KB upstream body cap, and 4 KB JSON request body cap.
-5. **Rate Limiting & Zero Persistence:** In-memory sliding-window IP rate limiter (`20 req/min` per instance) with no database or URL logging.
-
-See [`SECURITY.md`](SECURITY.md) for vulnerability reporting instructions.
+1. **Add URL-prefix property** in [Google Search Console](https://search.google.com/search-console) for `https://google-maps-link-fixer.vercel.app/`.
+2. **Obtain the HTML meta verification token** from Search Console (copy only the `content="..."` value).
+3. **Configure the token** in Vercel → Project Settings → Environment Variables (`NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, Type: **Config**) alongside `NEXT_PUBLIC_SITE_URL=https://google-maps-link-fixer.vercel.app`.
+4. **Deploy / Redeploy** the application so the verification `<meta name="google-site-verification" ...>` tag renders in server-generated HTML.
+5. **Verify ownership** in Google Search Console.
+6. **Submit the sitemap:** `https://google-maps-link-fixer.vercel.app/sitemap.xml`.
+7. **Use URL Inspection** in Search Console to monitor individual canonical pages (`/`, `/about`, `/how-to-fix-google-maps-links`, `/why-google-maps-links-are-not-opening`, `/how-to-share-direct-google-maps-links`, `/privacy`, `/terms`).
 
 ---
 
-## SEO & Google Search Console Setup
+## GitHub Repository Topics
 
-MapFix implements server-rendered content, canonical URLs, `robots.txt` (`/robots.txt`), `sitemap.xml` (`/sitemap.xml`), Open Graph images, and JSON-LD structured data across:
-
-- `/` (Primary Link Fixer + FAQ + Technical Guide)
-- `/how-to-fix-google-maps-links`
-- `/why-google-maps-links-are-not-opening`
-- `/how-to-share-direct-google-maps-links`
-- `/about`, `/privacy`, `/terms`
-
-### Preparing Google Search Console on Vercel
-
-1. **Deploy to Vercel** and note your assigned `.vercel.app` URL (e.g., `https://your-project.vercel.app`).
-2. **Set `NEXT_PUBLIC_SITE_URL`** in Vercel Project Settings &rarr; Environment Variables to match that exact `https://` URL, then redeploy so canonical tags and `sitemap.xml` match your deployment URL.
-3. **Add Property in Google Search Console:** Open [Google Search Console](https://search.google.com/search-console), choose **URL prefix**, and enter `https://your-project.vercel.app`.
-4. **Verify Ownership:** Choose **HTML tag**, copy only the `content="..."` token, set `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` in Vercel Environment Variables, redeploy, and click **Verify** in Search Console.
-5. **Submit Sitemap:** In Search Console &rarr; **Sitemaps**, submit `sitemap.xml` (`https://your-project.vercel.app/sitemap.xml`).
-6. **Inspect & Monitor:** Use **URL Inspection** to check crawlability and monitor **Performance** / **Pages** reports over time as Google crawls and indexes the pages.
-
----
-
-## Deployment on Vercel
-
-1. Create a new public repository on GitHub and push this codebase.
-2. Log in to [Vercel](https://vercel.com) (Hobby plan is sufficient for non-commercial open-source use) and click **Add New &rarr; Project**.
-3. Import your GitHub repository. Vercel automatically detects Next.js and `pnpm`.
-4. Add `NEXT_PUBLIC_SITE_URL` set to your Vercel production URL (update it after the first deploy if the subdomain changed).
-5. Click **Deploy** and verify `/`, `/api/fix`, `/sitemap.xml`, and `/robots.txt`.
-
----
-
-## Suggested GitHub Repository Topics
-
-`google-maps`, `google-maps-link`, `url-shortener`, `link-fixer`, `nextjs`, `typescript`, `open-source`, `utility`
+`google-maps`, `google-maps-link`, `google-maps-link-fixer`, `maps-app-goo-gl`, `url-resolver`, `url-converter`, `nextjs`, `typescript`, `open-source`, `utility`
 
 ---
 

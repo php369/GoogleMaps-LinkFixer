@@ -2,19 +2,28 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { MapLinkFixer } from "@/components/MapLinkFixer";
+import { SITE_BRAND } from "@/lib/site";
+
+const TITLE = "How to Fix Google Maps Short Links When They Won't Open";
+const DESCRIPTION =
+  "Google Maps short link not working? Learn what maps.app.goo.gl redirects do, why they fail, and how to fix or manually share direct Google Maps URLs.";
 
 export const metadata: Metadata = {
-  title: "How to Fix Google Maps Short Links",
-  description:
-    "Step-by-step guide to fixing Google Maps short links (maps.app.goo.gl and goo.gl/maps) that fail to open or stall when shared across phones and desktop browsers.",
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: {
     canonical: "/how-to-fix-google-maps-links",
   },
   openGraph: {
-    title: "How to Fix Google Maps Short Links | MapFix",
-    description:
-      "Convert problematic maps.app.goo.gl links into direct, reliable Google Maps URLs in seconds.",
+    type: "article",
+    title: `${TITLE} | ${SITE_BRAND}`,
+    description: DESCRIPTION,
     url: "/how-to-fix-google-maps-links",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${TITLE} | ${SITE_BRAND}`,
+    description: DESCRIPTION,
   },
 };
 
@@ -26,7 +35,7 @@ export default function HowToFixPage() {
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>Back to MapFix tool</span>
+        <span>Back to MapFix – Google Maps Link Fixer</span>
       </Link>
 
       <article className="mt-6 space-y-8">
@@ -35,12 +44,10 @@ export default function HowToFixPage() {
             How to Fix Google Maps Short Links
           </h1>
           <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-            If a <code className="font-mono text-sm">maps.app.goo.gl</code> or{" "}
-            <code className="font-mono text-sm">goo.gl/maps</code> link stays
-            stuck on a loading screen or refuses to open on a recipient&apos;s
-            device, expanding it into a direct{" "}
-            <code className="font-mono text-sm">www.google.com/maps</code> URL
-            often solves the problem immediately.
+            When a Google Maps short link stops working—staying stuck on a
+            loading screen or failing inside a chat app—expanding it into a
+            direct <code className="font-mono text-sm">www.google.com/maps</code>{" "}
+            URL usually gets the location opening reliably again.
           </p>
         </header>
 
@@ -50,71 +57,148 @@ export default function HowToFixPage() {
 
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            Step 1: Copy the complete shortened link
+            What Google Maps short links are and how redirection works
           </h2>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Copy the full URL starting with{" "}
-            <code className="font-mono">https://</code>. Watch out for trailing
-            punctuation or line breaks when copying from group chats, PDFs, or
-            email threads—missing even a single character from a{" "}
-            <code className="font-mono">maps.app.goo.gl</code> token will cause
-            Google&apos;s redirect server to return a 404 Not Found response.
+            When you tap Share inside the Google Maps mobile app, it creates a
+            short redirect URL under{" "}
+            <code className="font-mono">maps.app.goo.gl</code> (or, for older
+            links, <code className="font-mono">goo.gl/maps</code>). That short
+            address does not contain coordinates or a place name directly. When
+            clicked, the browser or operating system sends an HTTPS request to
+            Google&apos;s redirect service, which responds with an HTTP{" "}
+            <code className="font-mono">301</code> or{" "}
+            <code className="font-mono">302</code> redirect pointing to the full
+            Google Maps destination URL.
           </p>
         </section>
 
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            Step 2: Expand and verify the destination
+            Why a short link might fail
           </h2>
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Paste the URL into MapFix above and select{" "}
-            <strong className="text-[var(--text-primary)]">Fix Maps Link</strong>
-            . MapFix queries the redirect target from a Node.js server, verifies
-            every redirect stays on official Google Maps hostnames, identifies
-            whether the link represents a Place, Directions, Search, or Dropped
-            Pin, and strips unnecessary share-sheet parameters such as{" "}
-            <code className="font-mono">g_ep</code> or{" "}
-            <code className="font-mono">entry</code>.
-          </p>
+          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                Truncated token:
+              </strong>{" "}
+              Missing even one character at the end of a{" "}
+              <code className="font-mono">maps.app.goo.gl</code> code during
+              copy/paste causes Google to return HTTP 404 Not Found.
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                In-app webview stalls:
+              </strong>{" "}
+              Embedded browsers inside messaging or social apps sometimes fail to
+              follow universal-link handoffs properly.
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                Network or proxy filtering:
+              </strong>{" "}
+              Corporate firewalls, DNS ad-blockers, or VPN rules occasionally
+              block shortener domains while still allowing{" "}
+              <code className="font-mono">www.google.com/maps</code>.
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                Automated rate limits:
+              </strong>{" "}
+              Google servers may present a consent interstitial or anti-bot
+              verification page when too many requests originate from a shared IP.
+            </li>
+          </ul>
         </section>
 
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            Step 3: Copy or open the direct Maps URL
+            How MapFix resolves the destination
           </h2>
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Once resolved, click{" "}
-            <strong className="text-[var(--text-primary)]">Copy Fixed Link</strong>{" "}
-            to share the clean URL with someone else, or{" "}
-            <strong className="text-[var(--text-primary)]">
-              Open in Google Maps
-            </strong>{" "}
-            to launch the destination directly on your current device.
-          </p>
+          <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                Strict domain validation:
+              </strong>{" "}
+              MapFix checks that your link is HTTPS and belongs to an allowlisted
+              Google Maps host (<code className="font-mono">maps.app.goo.gl</code>,{" "}
+              <code className="font-mono">goo.gl/maps</code>,{" "}
+              <code className="font-mono">google.com/maps</code>,{" "}
+              <code className="font-mono">www.google.com/maps</code>, or{" "}
+              <code className="font-mono">maps.google.com</code>).
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                Server-side redirect expansion:
+              </strong>{" "}
+              For short links, the Node.js endpoint follows redirects manually
+              (up to 8 hops), verifying every hop stays on official Google Maps
+              domains.
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                Destination preservation &amp; cleanup:
+              </strong>{" "}
+              MapFix keeps Place IDs, coordinates, and route parameters intact
+              while removing sharing clutter such as{" "}
+              <code className="font-mono">g_ep</code>,{" "}
+              <code className="font-mono">entry</code>, and{" "}
+              <code className="font-mono">shh</code>.
+            </li>
+          </ol>
         </section>
 
         <section className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
           <h2 className="text-base font-bold text-[var(--text-primary)]">
-            What if automated resolution is blocked?
+            What happens when Google refuses automated resolution—and manual fallback
           </h2>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Occasionally, Google presents a rate limit, consent screen, or
-            anti-bot challenge to server-side requests. MapFix will never guess a
-            destination when that happens. Instead, open the place directly in
-            Google Maps, copy the full address from your desktop browser bar or
-            use{" "}
-            <strong className="text-[var(--text-primary)]">
-              Share &rarr; Copy link
-            </strong>{" "}
-            on mobile, and check our{" "}
+            If Google responds with an HTTP 429/403 refusal, CAPTCHA, or
+            consent wall, MapFix never fabricates a destination or returns the
+            broken short link as fixed. Instead, you can manually obtain a full
+            URL: open the link or place directly in the Google Maps desktop web
+            app, wait for the address bar to update to{" "}
+            <code className="font-mono">https://www.google.com/maps/...</code>,
+            and copy that full URL—or see our{" "}
             <Link
               href="/how-to-share-direct-google-maps-links"
               className="font-medium text-[var(--accent)] hover:underline"
             >
-              direct link sharing guide
+              guide to sharing direct Google Maps links
             </Link>
             .
           </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold text-[var(--text-primary)]">
+            Browser and mobile troubleshooting
+          </h2>
+          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                Escape in-app browsers:
+              </strong>{" "}
+              If a link stalls inside WhatsApp, Instagram, or Slack, tap the menu
+              and choose <em>Open in Safari</em> or <em>Open in Chrome</em>.
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                iPhone &amp; Safari:
+              </strong>{" "}
+              Paste the expanded link from MapFix into Safari if an app handoff
+              hangs, or long-press the link to choose whether to open in the
+              Google Maps app or browser tab.
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                Desktop Chrome &amp; Firefox:
+              </strong>{" "}
+              Temporarily test in an incognito/private window if an ad blocker or
+              URL-tracking-stripping extension blocks{" "}
+              <code className="font-mono">goo.gl</code> redirects.
+            </li>
+          </ul>
         </section>
 
         <nav
@@ -130,7 +214,7 @@ export default function HowToFixPage() {
                 href="/why-google-maps-links-are-not-opening"
                 className="text-[var(--accent)] hover:underline"
               >
-                Why Google Maps links are not opening (common causes)
+                Why maps.app.goo.gl and Google Maps links are not opening
               </Link>
             </li>
             <li>
@@ -138,7 +222,7 @@ export default function HowToFixPage() {
                 href="/how-to-share-direct-google-maps-links"
                 className="text-[var(--accent)] hover:underline"
               >
-                How to share direct Google Maps links without shorteners
+                How to convert and share direct Google Maps links
               </Link>
             </li>
           </ul>

@@ -2,19 +2,28 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { MapLinkFixer } from "@/components/MapLinkFixer";
+import { SITE_BRAND } from "@/lib/site";
+
+const TITLE = "How to Convert and Share Direct Google Maps Links";
+const DESCRIPTION =
+  "Learn how to convert a Google Maps short link to a full URL and share direct links for places, dropped pins, and directions across any device.";
 
 export const metadata: Metadata = {
-  title: "How to Share Direct Google Maps Links",
-  description:
-    "Learn how to create and share clean, direct Google Maps URLs with Place IDs, coordinates, and directions that work reliably across every device.",
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: {
     canonical: "/how-to-share-direct-google-maps-links",
   },
   openGraph: {
-    title: "How to Share Direct Google Maps Links | MapFix",
-    description:
-      "Best practices for sharing durable, direct Google Maps URLs instead of brittle short links.",
+    type: "article",
+    title: `${TITLE} | ${SITE_BRAND}`,
+    description: DESCRIPTION,
     url: "/how-to-share-direct-google-maps-links",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${TITLE} | ${SITE_BRAND}`,
+    description: DESCRIPTION,
   },
 };
 
@@ -26,7 +35,7 @@ export default function HowToShareDirectPage() {
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>Back to MapFix tool</span>
+        <span>Back to MapFix – Google Maps Link Fixer</span>
       </Link>
 
       <article className="mt-6 space-y-8">
@@ -36,9 +45,10 @@ export default function HowToShareDirectPage() {
           </h1>
           <p className="text-base leading-relaxed text-[var(--text-secondary)]">
             Direct Google Maps URLs encode the place name, coordinates, Place
-            ID, or route right inside the link. They do not depend on an extra
-            shortener lookup, making them ideal for websites, calendar invites,
-            delivery instructions, and travel notes.
+            ID, or directions right inside the web address. Unlike shorteners,
+            they do not depend on an extra redirect server—making them ideal
+            for websites, calendar invites, delivery instructions, and travel
+            notes.
           </p>
         </header>
 
@@ -48,67 +58,78 @@ export default function HowToShareDirectPage() {
 
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            On desktop: Copy from the address bar
+            1. Sharing a place (preserving Place IDs)
           </h2>
-          <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">
-            <li>
-              Search for the place or drop a pin in{" "}
-              <code className="font-mono">google.com/maps</code>.
-            </li>
-            <li>
-              Wait a moment for the URL in your browser&apos;s address bar to
-              update with the place path or coordinates.
-            </li>
-            <li>
-              Copy the address bar URL directly—or paste it into MapFix to strip
-              excess sharing parameters while preserving the exact Place ID and
-              coordinates.
-            </li>
-          </ol>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            When you search for a business or landmark in Google Maps, its
+            direct URL typically uses{" "}
+            <code className="font-mono">/maps/place/...</code> or includes a{" "}
+            <code className="font-mono">query_place_id</code> /{" "}
+            <code className="font-mono">ftid</code> parameter. Keeping those
+            identifiers ensures the recipient opens the exact listing with
+            hours, entrance details, and reviews rather than a generic text
+            search.
+          </p>
         </section>
 
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            On iPhone and Android: Convert the Share Sheet short link
+            2. Sharing a dropped pin (coordinates)
           </h2>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            The mobile Google Maps app defaults to generating{" "}
-            <code className="font-mono">maps.app.goo.gl</code> links whenever
-            you tap <strong className="text-[var(--text-primary)]">Share</strong>
-            . To turn that mobile share link into a permanent direct URL:
+            For trailheads, parking spots, or rural meeting points without a
+            street address, click or long-press the map to drop a pin. Google
+            Maps generates either coordinate parameters (such as{" "}
+            <code className="font-mono">?q=lat,lng</code>) or a{" "}
+            <code className="font-mono">/maps/place/</code> URL with DMS
+            coordinates. MapFix detects dropped pins and preserves exact
+            latitude and longitude—including edge coordinates like{" "}
+            <code className="font-mono">0,0</code>—without converting them into
+            an unrelated place search.
           </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold text-[var(--text-primary)]">
+            3. Sharing directions and routes
+          </h2>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            After planning a route in Google Maps, the URL uses{" "}
+            <code className="font-mono">/maps/dir/...</code> along with origin,
+            destination, and travel-mode parameters (such as{" "}
+            <code className="font-mono">travelmode=driving</code> or{" "}
+            <code className="font-mono">transit</code>). When sharing routes,
+            always verify the destination and travel mode remain in the URL so
+            it opens directly into turn-by-turn navigation.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold text-[var(--text-primary)]">
+            4. Copying a full URL from desktop vs. converting mobile short links
+          </h2>
           <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">
             <li>
-              In Google Maps, select the place, route, or dropped pin and tap{" "}
               <strong className="text-[var(--text-primary)]">
-                Share &rarr; Copy link
-              </strong>
-              .
+                On desktop:
+              </strong>{" "}
+              Select your place, pin, or route on{" "}
+              <code className="font-mono">www.google.com/maps</code>, wait for
+              the address bar to update, and copy the full URL directly (or run
+              it through MapFix to remove sharing clutter like{" "}
+              <code className="font-mono">g_ep</code> and{" "}
+              <code className="font-mono">entry</code>).
             </li>
             <li>
-              Paste the copied <code className="font-mono">maps.app.goo.gl</code>{" "}
-              link into MapFix above and tap{" "}
-              <strong className="text-[var(--text-primary)]">Fix Maps Link</strong>.
-            </li>
-            <li>
-              Copy the resulting direct{" "}
-              <code className="font-mono">www.google.com/maps</code> URL.
+              <strong className="text-[var(--text-primary)]">
+                On iPhone or Android:
+              </strong>{" "}
+              Tap <strong className="text-[var(--text-primary)]">Share &rarr; Copy link</strong>{" "}
+              to copy the <code className="font-mono">maps.app.goo.gl</code>{" "}
+              short link, paste it into MapFix above, and copy the resulting
+              direct URL.
             </li>
           </ol>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            Preserving Place IDs vs. raw coordinates
-          </h2>
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            A direct link with a Place ID or{" "}
-            <code className="font-mono">/maps/place/...</code> path preserves
-            business hours, photos, and reviews when opened, whereas a dropped
-            pin preserves exact latitude and longitude. MapFix inspects the
-            resolved destination and retains those exact identifiers instead of
-            flattening routes or pins into generic text searches.
-          </p>
         </section>
 
         <nav

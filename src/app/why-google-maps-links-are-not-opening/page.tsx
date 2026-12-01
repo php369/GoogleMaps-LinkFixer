@@ -2,19 +2,28 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { MapLinkFixer } from "@/components/MapLinkFixer";
+import { SITE_BRAND } from "@/lib/site";
+
+const TITLE = "Why maps.app.goo.gl and Google Maps Links Are Not Opening";
+const DESCRIPTION =
+  "Technical breakdown of why maps.app.goo.gl links sometimes hang or fail to open on iPhone, Safari, Chrome, and messaging apps—and what you can do.";
 
 export const metadata: Metadata = {
-  title: "Why Google Maps Links Are Not Opening",
-  description:
-    "Understand why maps.app.goo.gl and goo.gl/maps short links sometimes hang, fail to redirect, or break across iOS, Android, and desktop browsers.",
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: {
     canonical: "/why-google-maps-links-are-not-opening",
   },
   openGraph: {
-    title: "Why Google Maps Links Are Not Opening | MapFix",
-    description:
-      "Common technical reasons Google Maps short links stall or fail to redirect, and how direct URLs help.",
+    type: "article",
+    title: `${TITLE} | ${SITE_BRAND}`,
+    description: DESCRIPTION,
     url: "/why-google-maps-links-are-not-opening",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${TITLE} | ${SITE_BRAND}`,
+    description: DESCRIPTION,
   },
 };
 
@@ -26,7 +35,7 @@ export default function WhyNotOpeningPage() {
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>Back to MapFix tool</span>
+        <span>Back to MapFix – Google Maps Link Fixer</span>
       </Link>
 
       <article className="mt-6 space-y-8">
@@ -35,12 +44,12 @@ export default function WhyNotOpeningPage() {
             Why Google Maps Links Are Not Opening
           </h1>
           <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-            Google Maps short links work reliably in most everyday scenarios,
-            yet users regularly run into situations where a{" "}
-            <code className="font-mono text-sm">maps.app.goo.gl</code> link
-            never finishes loading, opens a blank screen, or fails to launch the
-            map. Understanding what happens behind a short link makes it clear
-            why direct URLs are more resilient.
+            Most Google Maps short links work without trouble in everyday use.
+            However, users periodically run into{" "}
+            <code className="font-mono text-sm">maps.app.goo.gl</code> links that
+            keep loading indefinitely, show a blank tab, or fail to hand off to
+            the map. Separating verified browser mechanics from common
+            environmental causes helps pinpoint why it happens.
           </p>
         </header>
 
@@ -48,61 +57,103 @@ export default function WhyNotOpeningPage() {
           <MapLinkFixer variant="compact" />
         </section>
 
-        <section className="space-y-4">
+        <section className="space-y-3">
           <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            1. Multi-hop redirects and Dynamic Link routing
+            App-based link handling vs. standard browser navigation
           </h2>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Unlike a direct{" "}
-            <code className="font-mono">www.google.com/maps/place/...</code>{" "}
-            URL, a <code className="font-mono">maps.app.goo.gl</code> address
-            contains no place name or coordinates on its own. Your browser or
-            app must reach Google&apos;s link-routing infrastructure first,
-            receive an HTTP redirect, and sometimes evaluate universal-link /
-            App Link rules to decide whether to open a browser tab or native
-            app. If any step in that handoff stalls, the link appears broken.
+            <strong>Verified technical behavior:</strong> A{" "}
+            <code className="font-mono">maps.app.goo.gl</code> URL is a short
+            redirect wrapper, not a self-contained map coordinate. Opening it in
+            a browser requires reaching Google&apos;s servers to fetch an HTTP{" "}
+            <code className="font-mono">301</code>/<code className="font-mono">302</code>{" "}
+            redirect to <code className="font-mono">www.google.com/maps</code> or{" "}
+            <code className="font-mono">maps.google.com</code>.
+          </p>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            On mobile operating systems, that tap also interacts with{" "}
+            <strong>iOS Universal Links</strong> (on Apple devices) and{" "}
+            <strong>Android App Links</strong>. At a high level, the OS checks
+            whether a native app has claimed the domain via an{" "}
+            <code className="font-mono">apple-app-site-association</code> or{" "}
+            <code className="font-mono">assetlinks.json</code> manifest, and
+            either launches the Google Maps app directly or falls back to
+            Safari/Chrome.
           </p>
         </section>
 
-        <section className="space-y-4">
+        <section className="space-y-3">
           <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            2. Embedded in-app browsers (WhatsApp, Instagram, Slack, Gmail)
+            Why links stall in Safari, Chrome, and in-app webviews
           </h2>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Many mobile apps intercept taps and open URLs inside a lightweight
-            sandboxed webview instead of Safari or Chrome. Those webviews
-            frequently mishandle universal link redirects or block custom app
-            schemes, leaving <code className="font-mono">maps.app.goo.gl</code>{" "}
-            spinning indefinitely.
+            <strong>Observed user &amp; troubleshooting patterns:</strong>{" "}
+            Stalls are most frequently reported when a short link is opened from
+            an embedded webview (such as WhatsApp, Instagram, Telegram, Slack,
+            or Gmail) rather than directly in Safari or Chrome. Embedded
+            webviews apply their own navigation rules and often interrupt
+            cross-domain redirects or native app handoffs.
           </p>
+          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                Safari on iPhone / macOS:
+              </strong>{" "}
+              If you previously tapped &ldquo;Open in Maps&rdquo; or dismissed a
+              Universal Link banner, iOS remembers that domain preference.
+              Sometimes a redirect chain stalls between Safari and the native
+              app; pasting a direct <code className="font-mono">www.google.com/maps</code>{" "}
+              URL or long-pressing the link to choose <em>Open in Browser</em>{" "}
+              often resolves the hang.
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                Chrome on desktop &amp; mobile:
+              </strong>{" "}
+              Strict privacy extensions, corporate proxies, or DNS filters
+              sometimes block <code className="font-mono">goo.gl</code>{" "}
+              shorteners as trackers while permitting{" "}
+              <code className="font-mono">google.com/maps</code>. Testing in an
+              incognito tab or converting the short link first quickly isolates
+              extension interference.
+            </li>
+          </ul>
         </section>
 
-        <section className="space-y-4">
+        <section className="space-y-3">
           <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            3. Privacy blockers, VPNs, and corporate firewalls
+            Network, carrier, and legacy <code className="font-mono">goo.gl/maps</code> factors
           </h2>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Some DNS-level ad blockers, enterprise firewalls, and strict content
-            blockers treat link shortener domains such as{" "}
-            <code className="font-mono">goo.gl</code> or{" "}
-            <code className="font-mono">app.goo.gl</code> differently from{" "}
-            <code className="font-mono">www.google.com</code>. When the
-            shortener host is throttled or filtered, the underlying location is
-            unreachable unless you expand the link first.
-          </p>
-        </section>
-
-        <section className="space-y-4">
-          <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            4. Legacy <code className="font-mono">goo.gl/maps</code> deprecation
-            edge cases
-          </h2>
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Older <code className="font-mono">goo.gl/maps</code> links found in
-            blogs, event pages, and saved bookmarks rely on legacy redirect
-            behavior. Expanding older short links into canonical{" "}
+            DNS-level blockers (such as Pi-hole, NextDNS, or enterprise
+            firewalls) and unstable mobile connections can cause the initial
+            lookup to <code className="font-mono">maps.app.goo.gl</code> or
+            older <code className="font-mono">goo.gl/maps</code> links to time
+            out before the destination URL is even discovered. Expanding older
+            archived links into canonical{" "}
             <code className="font-mono">www.google.com/maps</code> URLs keeps
-            archived documentation and itineraries working long-term.
+            notes and itineraries usable without relying on the shortener.
+          </p>
+        </section>
+
+        <section className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <h2 className="text-base font-bold text-[var(--text-primary)]">
+            Known limitations of automated link resolution
+          </h2>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            Server-side resolvers like MapFix depend on Google&apos;s public
+            redirect endpoints responding normally. If Google returns an
+            anti-bot challenge, consent interstitial, HTTP 429 rate limit, or
+            timeout to a datacenter IP, automated resolution will fail. MapFix
+            surfaces these failures transparently rather than guessing a
+            location; when that happens, follow our{" "}
+            <Link
+              href="/how-to-fix-google-maps-links"
+              className="font-medium text-[var(--accent)] hover:underline"
+            >
+              step-by-step fix and manual fallback guide
+            </Link>
+            .
           </p>
         </section>
 
@@ -119,7 +170,7 @@ export default function WhyNotOpeningPage() {
                 href="/how-to-fix-google-maps-links"
                 className="text-[var(--accent)] hover:underline"
               >
-                How to fix Google Maps short links step by step
+                How to fix Google Maps short links
               </Link>
             </li>
             <li>

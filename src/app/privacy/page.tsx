@@ -2,13 +2,28 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { MapLinkFixer } from "@/components/MapLinkFixer";
+import { GOOGLE_DISCLAIMER, SITE_BRAND } from "@/lib/site";
+
+const TITLE = "Privacy Policy";
+const DESCRIPTION =
+  "Privacy Policy for MapFix – Google Maps Link Fixer: how submitted URLs are processed transiently without user accounts, tracking cookies, or persistent databases.";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description:
-    "MapFix Privacy Policy: how submitted Google Maps links are processed transiently without user accounts, tracking cookies, or persistent databases.",
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: {
     canonical: "/privacy",
+  },
+  openGraph: {
+    type: "website",
+    title: `${TITLE} | ${SITE_BRAND}`,
+    description: DESCRIPTION,
+    url: "/privacy",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${TITLE} | ${SITE_BRAND}`,
+    description: DESCRIPTION,
   },
 };
 
@@ -20,7 +35,7 @@ export default function PrivacyPage() {
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>Back to MapFix tool</span>
+        <span>Back to {SITE_BRAND}</span>
       </Link>
 
       <article className="mt-6 space-y-6">
@@ -29,7 +44,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="text-xs text-[var(--text-muted)]">
-            Last updated: November 2026
+            Last updated: December 2026
           </p>
         </header>
 
@@ -42,10 +57,10 @@ export default function PrivacyPage() {
             1. How submitted links are processed
           </h2>
           <p>
-            When you submit a Google Maps URL to MapFix, the URL is processed
-            on our server solely to validate the domain, resolve HTTP redirects
-            when needed, inspect the destination structure, and return a clean
-            direct URL to your browser.
+            When you submit a Google Maps URL to {SITE_BRAND}, the URL is
+            processed on our server solely to validate the domain, resolve HTTP
+            redirects when needed, inspect the destination structure, and return
+            a clean direct URL to your browser.
           </p>
         </section>
 
@@ -80,12 +95,13 @@ export default function PrivacyPage() {
             4. Server infrastructure and technical metadata
           </h2>
           <p>
-            MapFix is designed for stateless hosting (such as Vercel). Our API
-            uses transient in-memory rate limiting per IP address to prevent
-            abuse. Standard cloud hosting and network infrastructure providers
-            may temporarily process technical request metadata (such as IP
-            addresses, timestamps, and HTTP headers) according to their own
-            operational and security logs.
+            MapFix runs on stateless serverless hosting (Vercel). Our API uses
+            a lightweight per-instance in-memory rate limiter per IP address to
+            mitigate bursts (note that in-memory state is local to each active
+            serverless instance rather than globally shared). Standard cloud
+            hosting and network infrastructure providers may temporarily process
+            technical request metadata (such as IP addresses, timestamps, and
+            HTTP headers) according to their own operational and security logs.
           </p>
         </section>
 
@@ -102,15 +118,14 @@ export default function PrivacyPage() {
             receives that request during resolution and handles it under
             Google&apos;s own privacy policies. When you click{" "}
             <strong className="text-[var(--text-primary)]">
-              Open in Google Maps
+              Open in Maps
             </strong>
             , your browser connects directly to Google Maps.
           </p>
         </section>
 
         <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-xs leading-relaxed text-[var(--text-muted)]">
-          MapFix is an independent utility and is not affiliated with, endorsed
-          by, or sponsored by Google LLC.
+          {GOOGLE_DISCLAIMER}
         </p>
       </article>
     </div>
