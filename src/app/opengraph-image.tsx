@@ -112,8 +112,9 @@ export default function OpenGraphImage() {
               color: "#4b5563",
             }}
           >
-            Convert supported maps.app.goo.gl short links into clean, direct,
-            shareable Google Maps URLs. Free, open-source, no installation.
+            Fix supported maps.app.goo.gl short links into direct Google Maps
+            URLs, with Apple Maps alternatives, coordinates, and Plus Codes
+            when available.
           </div>
         </div>
 

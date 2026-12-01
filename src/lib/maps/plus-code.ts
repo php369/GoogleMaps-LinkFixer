@@ -325,13 +325,11 @@ export function generatePlusCodeFromCoordinates(
   const note =
     minDecimals < 4
       ? coordinates.precisionLabel
-        ? `Open Location Code (${areaDescription} at equator). Note: source has ${coordinates.precisionLabel}, so actual accuracy is limited by source precision.`
-        : `Open Location Code (${areaDescription} at equator). Note: source coordinates have ${minDecimals} decimal place(s), so actual accuracy is limited by source precision.`
-      : `Open Location Code (${areaDescription} at equator) derived from ${
-          coordinates.precisionLabel
-            ? `${coordinates.precisionLabel}`
-            : "extracted destination coordinates"
-        }.`;
+        ? `Encodes the supplied coordinates (${areaDescription} at equator), not a verified business. Accuracy is limited by source precision (${coordinates.precisionLabel}).`
+        : `Encodes the supplied coordinates (${areaDescription} at equator), not a verified business. Accuracy is limited by source precision (${minDecimals} decimal place(s)).`
+      : coordinates.precisionLabel
+        ? `Encodes the supplied coordinates (${areaDescription} at equator) using ${coordinates.precisionLabel}—not a verified business or building.`
+        : `Encodes the supplied coordinates (${areaDescription} at equator)—not a verified business or building.`;
 
   return {
     supported: true,

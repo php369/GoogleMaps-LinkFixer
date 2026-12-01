@@ -1,20 +1,20 @@
 # MapFix – Google Maps Link Fixer
 
-**An independent, free, open-source utility that resolves supported Google Maps short links and converts them into direct, shareable Google Maps URLs.**
+**An independent, free, open-source utility that resolves supported Google Maps short links into direct URLs and generates Apple Maps alternatives, verified coordinates, and Plus Codes when available.**
 
 **Live Site:** [https://google-maps-link-fixer.vercel.app/](https://google-maps-link-fixer.vercel.app/)
 
-When shortened Google Maps URLs (`maps.app.goo.gl` or legacy `goo.gl/maps`) stall in embedded webviews, fail to redirect across browsers, or get stuck loading on iPhone or desktop, MapFix resolves the redirect server-side, inspects the destination structure, strips share-sheet tracking parameters, and outputs a clean, direct `https://www.google.com/maps...` link.
+When shortened Google Maps URLs (`maps.app.goo.gl` or legacy `goo.gl/maps`) stall in embedded webviews, fail to redirect across browsers, or get stuck loading on iPhone or desktop, MapFix resolves the redirect server-side, inspects the destination structure, strips share-sheet tracking parameters, outputs a clean, direct `https://www.google.com/maps...` link, and provides an Apple Maps alternative plus coordinates and a Plus Code when supported by the extracted destination data.
 
-> **Disclaimer:** MapFix is an independent utility and is not affiliated with, endorsed by, or sponsored by Google LLC.
+> **Disclaimer:** MapFix is an independent utility and is not affiliated with, endorsed by, or sponsored by Google LLC or Apple Inc.
 
 ---
 
 ## Features
 
 - **Server-Side Short Link Expansion:** Resolves `https://maps.app.goo.gl/...` and legacy `https://goo.gl/maps/...` links without browser extensions, accounts, or Google Maps API keys.
-- **Apple Maps Conversion (When Supported):** Generates valid `https://maps.apple.com/...` URLs from extracted coordinates, place names, addresses, search queries, or directions—while explicitly indicating when a Google Place ID-only or incomplete URL cannot be converted accurately.
-- **Verified Coordinates & Open Location Code (Plus Codes):** Preserves verified destination coordinates with original decimal precision (strictly separate from viewport-only `/@lat,lng` map centers) and encodes global Plus Codes using Google's official open-source Open Location Code algorithm.
+- **Apple Maps Conversion (When Supported):** Generates `https://maps.apple.com/...` alternatives (`place`, `search`, or `directions`) from extracted coordinates, place names, addresses, search queries, or routes—while explicitly withholding conversion for Google Place ID-only, shortlist, incomplete, or map-center-only URLs.
+- **Verified Coordinates & Open Location Code (Plus Codes):** Preserves verified destination coordinates with original decimal or DMS arcsecond precision (strictly separating viewport-only `/@lat,lng`, `center=`, and query-biased `ll=` map centers) and encodes global Plus Codes locally using Google's official open-source Open Location Code algorithm. Plain coordinate URLs (such as `?q=lat,lng` or standalone `?ll=lat,lng`) encode a coordinate pin and Plus Code representing those supplied coordinates, not a verified business listing.
 - **Destination Semantics Preservation:** Distinguishes **Place**, **Directions** (including incomplete `/maps/dir/?api=1` links), **Search**, **Coordinates / Dropped Pin** (including `0,0` and DMS coordinates), **Shortlists** (`map_action=shortlist&place_ids=...`), and **Placelists** (`/maps/placelists/list/...`)—never flattening routes or dropped pins into generic text searches.
 - **Tracking Clutter Removal:** Strips share-sheet parameters (`g_ep`, `g_st`, `entry`, `lucs`, `skid`, `coh`, `shh`, `shs`, `shorturl`, `utm_*`, `fbclid`, `gclid`) while keeping Place IDs (`query_place_id`, `place_id`, `ftid`, `cid`), coordinates, and route parameters intact.
 - **Transparent Status Labeling:** Clearly communicates whether a link was **Resolved / Verified Structure**, **Accepted · Unverified**, **Incomplete**, or **Rejected**.
@@ -176,9 +176,28 @@ See [`.env.example`](.env.example):
   "extracted": {
     "type": "place",
     "verificationStatus": "verified",
-    "coordinates": { "lat": 37.8199286, "lng": -122.4782551, "zoom": 17 },
+    "coordinates": {
+      "lat": 37.8199286,
+      "lng": -122.4782551,
+      "latText": "37.8199286",
+      "lngText": "-122.4782551",
+      "source": "data_pin"
+    },
     "placeName": "Golden Gate Bridge",
     "strippedTrackingParams": ["entry", "g_ep"]
+  },
+  "appleMaps": {
+    "supported": true,
+    "url": "https://maps.apple.com/place?coordinate=37.8199286%2C-122.4782551&name=Golden%20Gate%20Bridge",
+    "kind": "place",
+    "note": "Uses extracted coordinates and name; Apple Maps may display a different listing or presentation than Google Maps."
+  },
+  "plusCode": {
+    "supported": true,
+    "code": "849VRG9C+XM9",
+    "codeLength": 11,
+    "areaDescription": "~2.8 × 3.5 m grid area",
+    "note": "Encodes the supplied coordinates (~2.8 × 3.5 m grid area at equator)—not a verified business or building."
   },
   "redirectCount": 1
 }

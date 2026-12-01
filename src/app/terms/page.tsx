@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { MapLinkFixer } from "@/components/MapLinkFixer";
-import { GOOGLE_DISCLAIMER, SITE_BRAND } from "@/lib/site";
+import { INDEPENDENT_TRADEMARK_DISCLAIMER, SITE_BRAND } from "@/lib/site";
 
 const TITLE = "Terms of Use";
 const DESCRIPTION =
-  "Terms of Use for MapFix – Google Maps Link Fixer, an independent open-source Google Maps short link resolver and URL converter.";
+  "Terms of Use for MapFix – Google Maps Link Fixer, an independent open-source Google Maps short link resolver, Apple Maps alternative generator, and URL converter.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -54,11 +54,12 @@ export default function TermsPage() {
 
         <section className="space-y-3 text-sm leading-relaxed text-[var(--text-secondary)]">
           <h2 className="text-lg font-bold text-[var(--text-primary)]">
-            1. Independent utility &amp; no Google affiliation
+            1. Independent utility &amp; no Google or Apple affiliation
           </h2>
           <p>
-            {GOOGLE_DISCLAIMER} &ldquo;Google Maps&rdquo; is a trademark of
-            Google LLC, referenced strictly to describe URL compatibility.
+            {INDEPENDENT_TRADEMARK_DISCLAIMER} &ldquo;Google Maps&rdquo; is a
+            trademark of Google LLC and &ldquo;Apple Maps&rdquo; is a trademark
+            of Apple Inc., referenced strictly to describe URL compatibility.
           </p>
         </section>
 
@@ -72,8 +73,10 @@ export default function TermsPage() {
             third-party responses from Google infrastructure, MapFix cannot
             guarantee that every shortened link will resolve successfully or
             remain available over time. Furthermore, MapFix verifies URL
-            structure only and does not independently verify whether any
-            real-world business or location exists or is currently open.
+            structure only, does not check real-world business existence via the
+            Google Places API, and cannot guarantee that an Apple Maps
+            alternative link will display identical business details or search
+            results to Google Maps.
           </p>
         </section>
 

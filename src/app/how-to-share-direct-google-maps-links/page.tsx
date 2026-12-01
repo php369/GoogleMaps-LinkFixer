@@ -6,7 +6,7 @@ import { SITE_BRAND } from "@/lib/site";
 
 const TITLE = "How to Convert and Share Direct Google Maps Links";
 const DESCRIPTION =
-  "Learn how to convert a Google Maps short link to a full URL and share direct links for places, dropped pins, and directions across any device.";
+  "Learn how to convert a Google Maps short link into a direct URL, get an Apple Maps alternative when supported, and share places, pins, and directions.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -126,10 +126,26 @@ export default function HowToShareDirectPage() {
               </strong>{" "}
               Tap <strong className="text-[var(--text-primary)]">Share &rarr; Copy link</strong>{" "}
               to copy the <code className="font-mono">maps.app.goo.gl</code>{" "}
-              short link, paste it into MapFix above, and copy the resulting
-              direct URL.
+              short link, paste it into MapFix above, and copy either the direct
+              Google Maps link or, when available, the Apple Maps alternative.
             </li>
           </ol>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold text-[var(--text-primary)]">
+            5. Sharing across Google Maps and Apple Maps
+          </h2>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            When sufficient destination data is present in the URL, MapFix
+            generates an Apple Maps place, search, or directions link using the
+            extracted coordinates, place name, address, query, or route.
+            Coordinate-only links preserve exact latitude and longitude as a
+            coordinate pin (and Plus Code) without claiming a named business.
+            Google-specific Place IDs and map-center-only URLs cannot be mapped
+            directly to Apple Maps pins, and Apple Maps may display different
+            business details or search results than Google Maps.
+          </p>
         </section>
 
         <nav

@@ -25,7 +25,7 @@ const googleVerification =
 const HOMEPAGE_TITLE =
   "Google Maps Link Fixer – Fix & Convert Maps Short Links | MapFix";
 const HOMEPAGE_DESCRIPTION =
-  "Fix Google Maps short links that won't open. Convert supported maps.app.goo.gl URLs into direct, shareable Google Maps links. Free, secure and no installation required.";
+  "Fix Google Maps short links that won't open, convert supported maps.app.goo.gl URLs into direct Google Maps links, and get Apple Maps alternatives when destination data allows. Free and no installation required.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

@@ -6,7 +6,7 @@ import { SITE_BRAND } from "@/lib/site";
 
 const TITLE = "Why maps.app.goo.gl and Google Maps Links Are Not Opening";
 const DESCRIPTION =
-  "Technical breakdown of why maps.app.goo.gl links sometimes hang or fail to open on iPhone, Safari, Chrome, and messaging apps—and what you can do.";
+  "Technical breakdown of why maps.app.goo.gl links sometimes hang or fail to open on iPhone, Safari, Chrome, and messaging apps—plus direct and Apple Maps workarounds.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -106,7 +106,8 @@ export default function WhyNotOpeningPage() {
               Universal Link banner, iOS remembers that domain preference.
               Sometimes a redirect chain stalls between Safari and the native
               app; pasting a direct <code className="font-mono">www.google.com/maps</code>{" "}
-              URL or long-pressing the link to choose <em>Open in Browser</em>{" "}
+              URL, opening the generated Apple Maps alternative when available,
+              or long-pressing the link to choose <em>Open in Browser</em>{" "}
               often resolves the hang.
             </li>
             <li>

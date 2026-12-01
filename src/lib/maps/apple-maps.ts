@@ -74,7 +74,7 @@ export function generateAppleMapsUrl(
       supported: true,
       url: `${APPLE_MAPS_BASE}/directions?${qs}`,
       kind: "directions",
-      note: "Opens directions in Apple Maps on Apple devices or Apple Maps on the web.",
+      note: "Opens directions in Apple Maps; route details or availability may differ from Google Maps.",
     };
   }
 
@@ -92,8 +92,8 @@ export function generateAppleMapsUrl(
       url: `${APPLE_MAPS_BASE}/place?${qs}`,
       kind: "place",
       note: placeName
-        ? "Uses verified coordinates and name from the URL; Apple Maps may display the pin separately from Google's business listing."
-        : "Uses exact extracted coordinates to drop a pin in Apple Maps.",
+        ? "Uses extracted coordinates and name; Apple Maps may display a different listing or presentation than Google Maps."
+        : "Places a coordinate pin in Apple Maps from the supplied coordinates—no named business or building is verified.",
     };
   }
 
@@ -115,7 +115,7 @@ export function generateAppleMapsUrl(
       supported: true,
       url: `${APPLE_MAPS_BASE}/search?${qs}`,
       kind: "search",
-      note: "Generated an Apple Maps search link because no verified pin coordinates were present. Results may differ from Google Maps.",
+      note: "Searches Apple Maps without verified coordinates; listings and results may differ from Google Maps.",
     };
   }
 
@@ -133,7 +133,7 @@ export function generateAppleMapsUrl(
       supported: true,
       url: `${APPLE_MAPS_BASE}/search?${qs}`,
       kind: "search",
-      note: "Searches Apple Maps using the extracted query text.",
+      note: "Preserves the search query for Apple Maps; search results may differ from Google Maps.",
     };
   }
 

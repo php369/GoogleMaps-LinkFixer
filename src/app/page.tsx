@@ -5,7 +5,7 @@ import { MapLinkFixer } from "@/components/MapLinkFixer";
 import {
   absoluteUrl,
   getSiteUrl,
-  GOOGLE_DISCLAIMER,
+  INDEPENDENT_TRADEMARK_DISCLAIMER,
   SITE_BRAND,
   SITE_PRIMARY_DESCRIPTION,
 } from "@/lib/site";
@@ -24,12 +24,22 @@ const FAQS = [
   {
     question: "How do I convert a Google Maps short link into a full URL?",
     answer:
-      "Paste your maps.app.goo.gl or goo.gl/maps URL into MapFix – Google Maps Link Fixer and select Fix Maps Link. MapFix resolves the redirect on the server, checks the destination structure, removes sharing clutter, and gives you a direct google.com/maps link to copy.",
+      "Paste your maps.app.goo.gl or goo.gl/maps URL into MapFix – Google Maps Link Fixer and select Fix Maps Link. MapFix resolves the redirect on the server, checks the destination structure, removes sharing clutter, and gives you a direct google.com/maps link to copy—plus an Apple Maps alternative when supported.",
+  },
+  {
+    question: "Can MapFix convert a Google Maps link into an Apple Maps link?",
+    answer:
+      "Yes, when enough destination information is present in the URL. MapFix generates an Apple Maps place, search, or directions alternative from extracted coordinates, place names, addresses, search queries, or routes. Google-specific Place ID-only links, incomplete routes, and map-center-only views cannot be directly converted into Apple Maps pins, and Apple Maps may display different business listings or search results than Google Maps.",
+  },
+  {
+    question: "Why does a coordinate link look different in Google Maps and Apple Maps?",
+    answer:
+      "A coordinate-only URL (such as maps.google.com/?ll=lat,lng or ?q=lat,lng) points to raw latitude and longitude rather than a verified business listing. Google Maps may center visually on that intersection without a named label, whereas Apple Maps places a pin at those exact coordinates. Any Plus Code shown encodes the supplied coordinates, not a verified business or building.",
   },
   {
     question: "Does MapFix work when a Google Maps link won't open in Safari on iPhone or in Chrome?",
     answer:
-      "Yes. MapFix runs in Safari, Chrome, and any modern mobile or desktop browser on iOS, Android, macOS, Windows, and Linux. Converting a stalled short link into a direct www.google.com/maps URL often bypasses redirect handoff issues.",
+      "Yes. MapFix runs in Safari, Chrome, and any modern mobile or desktop browser on iOS, Android, macOS, Windows, and Linux. Converting a stalled short link into a direct www.google.com/maps URL—or opening the generated Apple Maps alternative on Apple devices—often bypasses redirect handoff issues.",
   },
   {
     question: "Is MapFix free and do I need an extension or Google API key?",
@@ -124,8 +134,9 @@ export default function HomePage() {
               Your Google Maps link should just work.
             </h1>
             <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-              Fix and convert Google Maps short links into direct, shareable
-              location links. No installation. No account. Just paste and fix.
+              Fix Google Maps links, create Apple Maps alternatives when
+              available, and share locations without the hassle. No
+              installation. No account.
             </p>
           </div>
 
@@ -160,10 +171,10 @@ export default function HomePage() {
                 coordinates, and directions, and strips sharing clutter such as{" "}
                 <code className="font-mono text-xs">g_ep</code>,{" "}
                 <code className="font-mono text-xs">entry</code>, and{" "}
-                <code className="font-mono text-xs">shh</code>. When reliable
-                destination data is extracted, MapFix also offers an Apple
-                Maps link, verified coordinates, and a global Open Location Code
-                (Plus Code).
+                <code className="font-mono text-xs">shh</code>. When usable
+                destination data is extracted, MapFix also generates an Apple
+                Maps alternative, exact coordinates, and an Open Location Code
+                (Plus Code) representing those coordinates.
               </p>
 
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 font-mono text-xs">
@@ -173,6 +184,47 @@ export default function HomePage() {
                 <div className="mt-1.5 break-all text-[var(--accent)]">
                   After: https://www.google.com/maps?q=...&amp;ftid=0x...
                 </div>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                  How Apple Maps conversion works
+                </h3>
+                <ul className="space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  <li>
+                    <strong className="text-[var(--text-primary)]">
+                      Coordinates:
+                    </strong>{" "}
+                    Builds an Apple Maps place link using the exact extracted
+                    latitude and longitude (as a coordinate pin, not a verified
+                    business).
+                  </li>
+                  <li>
+                    <strong className="text-[var(--text-primary)]">
+                      Place name or address:
+                    </strong>{" "}
+                    Builds an Apple Maps place or search link depending on
+                    whether verified pin coordinates are available.
+                  </li>
+                  <li>
+                    <strong className="text-[var(--text-primary)]">
+                      Search query &amp; directions:
+                    </strong>{" "}
+                    Preserves extracted queries as Apple Maps search links and
+                    complete routes as Apple Maps directions links.
+                  </li>
+                  <li>
+                    <strong className="text-[var(--text-primary)]">
+                      Unsupported &amp; viewport-only URLs:
+                    </strong>{" "}
+                    Google Place ID-only links, shortlists, incomplete routes,
+                    and ambiguous map-center coordinates (such as{" "}
+                    <code className="font-mono">/@lat,lng</code> or{" "}
+                    <code className="font-mono">center=</code>) are never
+                    turned into fabricated pins. Apple Maps may display different
+                    listings or search results than Google Maps.
+                  </li>
+                </ul>
               </div>
 
               <div className="space-y-2 pt-1">
@@ -269,7 +321,7 @@ export default function HomePage() {
                 <p>
                   MapFix does not store submitted links, require sign-in, or use
                   ad trackers or cross-site cookies; aggregate page views use
-                  cookieless Vercel Web Analytics. {GOOGLE_DISCLAIMER}
+                  cookieless Vercel Web Analytics. {INDEPENDENT_TRADEMARK_DISCLAIMER}
                 </p>
                 <p>
                   <Link

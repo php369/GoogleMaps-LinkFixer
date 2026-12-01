@@ -462,6 +462,43 @@ describe("Apple Maps URL Generation", () => {
       expect(shortRes.plusCode.supported).toBe(true);
     }
   });
+
+  it("Test J: standalone ll= preserves exact coordinate representation without claiming a verified named place", async () => {
+    const standaloneLl = await resolveGoogleMapsLink(
+      "https://maps.google.com/?ll=37.7749,-122.4194"
+    );
+    expect(standaloneLl.success).toBe(true);
+    if (!standaloneLl.success) return;
+
+    expect(standaloneLl.destinationType).toBe("coordinates");
+    expect(standaloneLl.extracted.placeName).toBeUndefined();
+    expect(standaloneLl.extracted.address).toBeUndefined();
+    expect(standaloneLl.extracted.coordinates).toEqual({
+      lat: 37.7749,
+      lng: -122.4194,
+      latText: "37.7749",
+      lngText: "-122.4194",
+      source: "ll_param",
+    });
+    expect(standaloneLl.extracted.viewportCoordinates).toBeUndefined();
+
+    expect(standaloneLl.appleMaps.supported).toBe(true);
+    if (standaloneLl.appleMaps.supported) {
+      expect(standaloneLl.appleMaps.kind).toBe("place");
+      expect(standaloneLl.appleMaps.url).toBe(
+        "https://maps.apple.com/place?coordinate=37.7749%2C-122.4194"
+      );
+      expect(standaloneLl.appleMaps.url).not.toContain("name=");
+      expect(standaloneLl.appleMaps.note).toContain("no named business");
+    }
+
+    expect(standaloneLl.plusCode.supported).toBe(true);
+    if (standaloneLl.plusCode.supported) {
+      expect(standaloneLl.plusCode.code).toBe("849VQHFJ+X6");
+      expect(standaloneLl.plusCode.codeLength).toBe(10);
+      expect(standaloneLl.plusCode.note).toContain("not a verified business");
+    }
+  });
 });
 
 describe("Official Open Location Code (Plus Code) Algorithm & Test Vectors", () => {

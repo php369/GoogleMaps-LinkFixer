@@ -4,14 +4,14 @@ import { ArrowLeft } from "lucide-react";
 import { MapLinkFixer } from "@/components/MapLinkFixer";
 import {
   GITHUB_REPO_URL,
-  GOOGLE_DISCLAIMER,
+  INDEPENDENT_TRADEMARK_DISCLAIMER,
   SITE_BRAND,
   SITE_PRIMARY_DESCRIPTION,
 } from "@/lib/site";
 
 const TITLE = "About MapFix – Google Maps Link Fixer";
 const DESCRIPTION =
-  "Learn about MapFix – Google Maps Link Fixer, an independent free open-source utility that resolves Google Maps short links into direct URLs.";
+  "Learn about MapFix – Google Maps Link Fixer, an independent free open-source utility that resolves Google Maps short links into direct URLs and Apple Maps alternatives.";
 
 export const metadata: Metadata = {
   title: {
@@ -55,8 +55,10 @@ export default function AboutPage() {
           <code className="font-mono text-sm">maps.app.goo.gl</code> or{" "}
           <code className="font-mono text-sm">goo.gl/maps</code> short link
           stalls in an embedded browser or behaves inconsistently across
-          devices, MapFix resolves it server-side and returns a clean, direct{" "}
-          <code className="font-mono text-sm">www.google.com/maps</code> URL.
+          devices, MapFix resolves it server-side, returns a clean, direct{" "}
+          <code className="font-mono text-sm">www.google.com/maps</code> URL,
+          and—when supported destination details exist—offers an Apple Maps
+          alternative alongside exact coordinates and a Plus Code.
         </p>
 
         <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -67,7 +69,9 @@ export default function AboutPage() {
           <code className="font-mono text-xs">
             google-maps-link-fixer.vercel.app
           </code>
-          .
+          . MapFix does not check real-world business existence via the Google
+          Places API and never converts Google-only Place IDs or ambiguous map
+          centers into misleading Apple Maps pins.
         </p>
 
         <section aria-label="Interactive Google Maps link fixer">
@@ -141,7 +145,7 @@ export default function AboutPage() {
         </nav>
 
         <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-xs leading-relaxed text-[var(--text-muted)]">
-          {GOOGLE_DISCLAIMER}
+          {INDEPENDENT_TRADEMARK_DISCLAIMER}
         </p>
       </article>
     </div>

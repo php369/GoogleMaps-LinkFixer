@@ -6,7 +6,7 @@ import { SITE_BRAND } from "@/lib/site";
 
 const TITLE = "How to Fix Google Maps Short Links When They Won't Open";
 const DESCRIPTION =
-  "Google Maps short link not working? Learn what maps.app.goo.gl redirects do, why they fail, and how to fix or manually share direct Google Maps URLs.";
+  "Google Maps short link not working? Learn why maps.app.goo.gl redirects fail, how to expand them into direct URLs, and how to get Apple Maps alternatives.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -137,13 +137,17 @@ export default function HowToFixPage() {
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">
-                Destination preservation &amp; cleanup:
+                Destination preservation, Apple Maps &amp; Plus Codes:
               </strong>{" "}
               MapFix keeps Place IDs, coordinates, and route parameters intact
               while removing sharing clutter such as{" "}
               <code className="font-mono">g_ep</code>,{" "}
               <code className="font-mono">entry</code>, and{" "}
-              <code className="font-mono">shh</code>.
+              <code className="font-mono">shh</code>. When usable coordinates,
+              names, addresses, search queries, or routes are extracted, MapFix
+              also provides an Apple Maps alternative and a coordinate-based
+              Plus Code—while leaving Google Place ID-only or map-center-only
+              links un-converted rather than inventing a pin.
             </li>
           </ol>
         </section>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   GITHUB_REPO_URL,
-  GOOGLE_DISCLAIMER,
+  INDEPENDENT_TRADEMARK_DISCLAIMER,
   SITE_BRAND,
 } from "@/lib/site";
 
@@ -17,7 +17,7 @@ export function SiteFooter() {
               {SITE_BRAND}
             </p>
             <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-              {GOOGLE_DISCLAIMER}
+              {INDEPENDENT_TRADEMARK_DISCLAIMER}
             </p>
             <p className="text-xs text-[var(--text-muted)]">
               Open-source software released under the MIT License. &copy; {year}{" "}
