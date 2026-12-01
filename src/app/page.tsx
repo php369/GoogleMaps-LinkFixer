@@ -37,9 +37,9 @@ const FAQS = [
       "Yes, MapFix – Google Maps Link Fixer is free and open-source (MIT License). It works directly in your browser without any extension, user account, or Google Maps API key.",
   },
   {
-    question: "Does MapFix store my submitted links?",
+    question: "Does MapFix store my submitted links or use tracking cookies?",
     answer:
-      "No. MapFix has no database and does not save submitted links or browsing history. Links are processed transiently in memory, though Vercel hosting infrastructure and Google servers briefly process technical request metadata during routing and resolution.",
+      "No. MapFix has no database and does not store submitted links or browsing history, and it uses no advertising trackers, cross-site tracking, or marketing cookies. Aggregate page views are measured using cookieless Vercel Web Analytics, while Vercel and Google servers briefly process technical request metadata during routing and link resolution.",
   },
   {
     question: "What happens if Google refuses to resolve a link?",
@@ -264,8 +264,9 @@ export default function HomePage() {
                   Privacy &amp; independence
                 </h3>
                 <p>
-                  MapFix does not store submitted links in a database or require
-                  sign-in. {GOOGLE_DISCLAIMER}
+                  MapFix does not store submitted links, require sign-in, or use
+                  ad trackers or cross-site cookies; aggregate page views use
+                  cookieless Vercel Web Analytics. {GOOGLE_DISCLAIMER}
                 </p>
                 <p>
                   <Link

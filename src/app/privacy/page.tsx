@@ -77,16 +77,26 @@ export default function PrivacyPage() {
 
         <section className="space-y-3 text-sm leading-relaxed text-[var(--text-secondary)]">
           <h2 className="text-lg font-bold text-[var(--text-primary)]">
-            3. No advertising trackers or analytics cookies
+            3. Analytics, cookies, and tracking
           </h2>
           <p>
             MapFix does not use advertising trackers, third-party marketing
-            pixels, or cookie-based analytics. We use privacy-friendly,
-            cookieless Vercel Web Analytics solely to measure aggregate page
-            views without storing personal profiles or submitted link URLs. Your
-            light/dark theme preference is stored locally in your own browser
-            via <code className="font-mono text-xs">localStorage</code> and is
-            never sent to our server.
+            pixels, cross-site tracking, or marketing or analytics cookies. We
+            use cookieless{" "}
+            <a
+              href="https://vercel.com/docs/analytics/privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[var(--accent)] hover:underline"
+            >
+              Vercel Web Analytics
+            </a>{" "}
+            to measure aggregate page views, referrers, and basic browser/device
+            metrics without storing cookies, personal profiles, or submitted
+            Google Maps URLs. Your light/dark theme preference is stored locally
+            in your own browser via{" "}
+            <code className="font-mono text-xs">localStorage</code> and is never
+            sent to our server.
           </p>
         </section>
 

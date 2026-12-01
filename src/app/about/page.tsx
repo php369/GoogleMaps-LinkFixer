@@ -84,7 +84,8 @@ export default function AboutPage() {
                 Zero accounts or link storage:
               </strong>{" "}
               No login, no database of submitted links, and no advertising
-              cookies.
+              trackers, cross-site tracking, or marketing cookies (aggregate
+              page views are measured with cookieless Vercel Web Analytics).
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">

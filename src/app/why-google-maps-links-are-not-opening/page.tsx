@@ -78,7 +78,10 @@ export default function WhyNotOpeningPage() {
             <code className="font-mono">apple-app-site-association</code> or{" "}
             <code className="font-mono">assetlinks.json</code> manifest, and
             either launches the Google Maps app directly or falls back to
-            Safari/Chrome.
+            Safari/Chrome. Google does not publicly document every internal
+            routing step behind <code className="font-mono">maps.app.goo.gl</code>,
+            so short links may behave differently across regions, app versions,
+            and older <code className="font-mono">goo.gl/maps</code> paths.
           </p>
         </section>
 

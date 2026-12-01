@@ -23,11 +23,14 @@ When shortened Google Maps URLs (`maps.app.goo.gl` or legacy `goo.gl/maps`) stal
 
 ## Screenshots
 
-Add screenshots of the deployed application here before publishing releases:
+### Homepage (Light Mode)
+![MapFix – Google Maps Link Fixer homepage in light mode showing the URL input bar, status badge guide, and clean editorial layout](docs/screenshots/homepage-light.png)
 
-- **Homepage & Link Fixer:** `<!-- TODO: Add docs/screenshots/home-light.png -->`
-- **Inline Result & Action Bar:** `<!-- TODO: Add docs/screenshots/resolved-result.png -->`
-- **Dark Mode View:** `<!-- TODO: Add docs/screenshots/home-dark.png -->`
+### Resolved Link & Inline Actions
+![MapFix – Google Maps Link Fixer displaying a resolved maps.app.goo.gl short link with inline Copy Fixed Link, Open in Maps, and Reset actions](docs/screenshots/resolved-result.png.png)
+
+### Homepage (Dark Mode)
+![MapFix – Google Maps Link Fixer homepage in dark mode](docs/screenshots/homepage-dark.png)
 
 ---
 
@@ -84,7 +87,7 @@ Unsupported domains, deceptive lookalikes (e.g., `google.com.example.org`), non-
 2. **HTTPS-Only Outbound Requests:** Non-HTTPS inputs and HTTP redirect downgrades are rejected.
 3. **DNS Rebinding & Private IP Blocking:** Before connecting, `resolveAndVerifyPublicIps` verifies every A/AAAA record is a public, routable IP (blocking loopback, RFC1918, CGNAT `100.64.0.0/10`, link-local/cloud metadata `169.254.169.254`, ULA, multicast, and IPv4-mapped IPv6) and pins the socket directly to the verified IP.
 4. **Hop, Time, and Size Caps:** Maximum 8 redirect hops, 8-second request timeout, 256 KB upstream response limit, and 4 KB JSON request body limit.
-5. **Zero Persistence & Safe Errors:** Submitted URLs are never stored in a database or logged by the application; API errors never expose stack traces.
+5. **Zero Link Persistence & Cookieless Analytics:** Submitted URLs are never stored in a database or logged by the application; API errors never expose stack traces. MapFix uses no advertising trackers, cross-site tracking, or marketing cookies, and relies solely on cookieless Vercel Web Analytics (`@vercel/analytics/next`) for aggregate page-view measurement.
 6. **Rate Limiting (Serverless Caveat):** `/api/fix` applies a sliding-window in-memory IP rate limiter (`20 req/min`). Because Vercel executes serverless functions across ephemeral instances, this rate limiter is **per active instance**—it mitigates single-instance bursts without external Redis/DB dependencies, and is **not** globally consistent distributed rate limiting.
 
 ### Known Limitations
