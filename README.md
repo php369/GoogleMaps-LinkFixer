@@ -27,7 +27,7 @@ When shortened Google Maps URLs (`maps.app.goo.gl` or legacy `goo.gl/maps`) stal
 ![MapFix – Google Maps Link Fixer homepage in light mode showing the URL input bar, status badge guide, and clean editorial layout](docs/screenshots/homepage-light.png)
 
 ### Resolved Link & Inline Actions
-![MapFix – Google Maps Link Fixer displaying a resolved maps.app.goo.gl short link with inline Copy Fixed Link, Open in Maps, and Reset actions](docs/screenshots/resolved-result.png.png)
+![MapFix – Google Maps Link Fixer displaying a resolved maps.app.goo.gl short link with inline Copy Fixed Link, Open in Maps, and Reset actions](docs/screenshots/resolved-result.png)
 
 ### Homepage (Dark Mode)
 ![MapFix – Google Maps Link Fixer homepage in dark mode](docs/screenshots/homepage-dark.png)
