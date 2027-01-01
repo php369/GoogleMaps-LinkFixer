@@ -80,9 +80,10 @@ export default function AppleMapsToGoogleMapsPage() {
           <p className="text-base leading-relaxed text-[var(--text-secondary)]">
             Received an <code className="font-mono text-sm">maps.apple.com</code>{" "}
             location from an iPhone user while you are on Android, Windows, or
-            Chrome? Paste it below to turn it into a direct{" "}
-            <code className="font-mono text-sm">www.google.com/maps</code> URL,
-            exact coordinates, and an Open Location Code (Plus Code).
+            Chrome? Paste it below to turn it into a clean{" "}
+            <code className="font-mono text-sm">www.google.com/maps</code> URL
+            (with tracking and sharing parameters stripped), exact coordinates,
+            and an Open Location Code (Plus Code).
           </p>
         </header>
 

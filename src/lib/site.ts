@@ -2,7 +2,7 @@ export const SITE_NAME = "MapFix";
 export const SITE_SHORT_DESCRIPTION = "Google Maps Link Fixer";
 export const SITE_BRAND = "MapFix – Google Maps Link Fixer";
 export const SITE_PRIMARY_DESCRIPTION =
-  "An independent, free, open-source utility that resolves Google Maps short links into direct URLs, converts links both ways between Google Maps and Apple Maps, and extracts verified coordinates and Plus Codes when available.";
+  "An independent, free, open-source utility that resolves Google Maps short links into clean direct URLs, strips tracking and sharing parameters, converts links both ways between Google Maps and Apple Maps, and extracts verified coordinates and Plus Codes when available.";
 export const GOOGLE_DISCLAIMER =
   "MapFix is an independent utility and is not affiliated with, endorsed by, or sponsored by Google LLC.";
 export const INDEPENDENT_TRADEMARK_DISCLAIMER =

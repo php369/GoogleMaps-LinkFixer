@@ -102,6 +102,19 @@ export default function AboutPage() {
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">
+                Clean, parameter-stripped links:
+              </strong>{" "}
+              Known sharing and ad-tracking parameters (
+              <code className="font-mono text-xs">g_ep</code>,{" "}
+              <code className="font-mono text-xs">entry</code>,{" "}
+              <code className="font-mono text-xs">shh</code>,{" "}
+              <code className="font-mono text-xs">utm_*</code>,{" "}
+              <code className="font-mono text-xs">fbclid</code>,{" "}
+              <code className="font-mono text-xs">gclid</code>) are stripped
+              while Place IDs, coordinates, and directions stay intact.
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
                 Honest failure handling:
               </strong>{" "}
               If Google denies an automated request or a destination cannot be

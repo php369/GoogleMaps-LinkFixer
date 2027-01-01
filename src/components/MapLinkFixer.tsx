@@ -579,7 +579,8 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
               )}
               {result.extracted.strippedTrackingParams.length > 0 && (
                 <span className="text-[var(--text-muted)]">
-                  Cleaned {result.extracted.strippedTrackingParams.length} tracking{" "}
+                  Removed {result.extracted.strippedTrackingParams.length}{" "}
+                  tracking/sharing{" "}
                   {result.extracted.strippedTrackingParams.length === 1
                     ? "param"
                     : "params"}

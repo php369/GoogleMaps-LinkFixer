@@ -140,10 +140,13 @@ export default function HowToFixPage() {
                 Destination preservation, Apple Maps &amp; Plus Codes:
               </strong>{" "}
               MapFix keeps Place IDs, coordinates, and route parameters intact
-              while removing sharing clutter such as{" "}
+              while stripping tracking and sharing parameters such as{" "}
               <code className="font-mono">g_ep</code>,{" "}
-              <code className="font-mono">entry</code>, and{" "}
-              <code className="font-mono">shh</code>. When usable coordinates,
+              <code className="font-mono">entry</code>,{" "}
+              <code className="font-mono">shh</code>,{" "}
+              <code className="font-mono">utm_*</code>,{" "}
+              <code className="font-mono">fbclid</code>, and{" "}
+              <code className="font-mono">gclid</code>. When usable coordinates,
               names, addresses, search queries, or routes are extracted, MapFix
               also provides an Apple Maps alternative and a coordinate-based
               Plus Code—while leaving Google Place ID-only or map-center-only

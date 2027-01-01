@@ -116,9 +116,13 @@ export default function HowToShareDirectPage() {
               Select your place, pin, or route on{" "}
               <code className="font-mono">www.google.com/maps</code>, wait for
               the address bar to update, and copy the full URL directly (or run
-              it through MapFix to remove sharing clutter like{" "}
-              <code className="font-mono">g_ep</code> and{" "}
-              <code className="font-mono">entry</code>).
+              it through MapFix to strip tracking and sharing parameters like{" "}
+              <code className="font-mono">g_ep</code>,{" "}
+              <code className="font-mono">entry</code>,{" "}
+              <code className="font-mono">shh</code>,{" "}
+              <code className="font-mono">utm_*</code>,{" "}
+              <code className="font-mono">fbclid</code>, and{" "}
+              <code className="font-mono">gclid</code>).
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">

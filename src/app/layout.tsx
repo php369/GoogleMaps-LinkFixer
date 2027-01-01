@@ -25,7 +25,7 @@ const googleVerification =
 const HOMEPAGE_TITLE =
   "Google Maps Link Fixer & Apple Maps Converter | MapFix";
 const HOMEPAGE_DESCRIPTION =
-  "Fix Google Maps short links that won't open, convert links both ways between Google Maps and Apple Maps, and extract verified coordinates and Plus Codes. Free, open-source, no installation required.";
+  "Fix Google Maps short links that won't open, strip tracking and sharing parameters (g_ep, entry, shh, utm_*), convert both ways between Google Maps and Apple Maps, and copy coordinates or Plus Codes.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

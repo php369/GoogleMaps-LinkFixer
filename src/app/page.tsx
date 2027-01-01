@@ -24,7 +24,7 @@ const FAQS = [
   {
     question: "How do I convert a Google Maps short link into a full URL?",
     answer:
-      "Paste your maps.app.goo.gl or goo.gl/maps URL into MapFix – Google Maps Link Fixer and select Fix Maps Link. MapFix resolves the redirect on the server, checks the destination structure, removes sharing clutter, and gives you a direct google.com/maps link to copy—plus an Apple Maps alternative when supported.",
+      "Paste your maps.app.goo.gl or goo.gl/maps URL into MapFix – Google Maps Link Fixer and select Fix or Convert. MapFix resolves the redirect on the server, checks the destination structure, strips tracking and sharing parameters (such as g_ep, entry, shh, utm_*, fbclid, and gclid), and gives you a direct google.com/maps link to copy—plus an Apple Maps alternative when supported.",
   },
   {
     question: "Can MapFix convert links both ways between Google Maps and Apple Maps?",
@@ -45,6 +45,11 @@ const FAQS = [
     question: "Is MapFix free and do I need an extension or Google API key?",
     answer:
       "Yes, MapFix – Google Maps Link Fixer is free and open-source (MIT License). It works directly in your browser without any extension, user account, or Google Maps API key.",
+  },
+  {
+    question: "Does MapFix remove tracking and sharing parameters from Google Maps links?",
+    answer:
+      "Yes. MapFix strips known share-sheet and ad-tracking query parameters—including g_ep, g_st, entry, lucs, skid, coh, shh, shs, shorturl, ts, utm_*, fbclid, gclid, dclid, and msclkid—while preserving Place IDs (query_place_id, place_id, ftid, cid), coordinates, and route parameters so the link stays clean and functional. It does not remove data tokens needed to identify a place, and Google or Apple still receive standard requests when you open the link in your browser.",
   },
   {
     question: "Does MapFix store my submitted links or use tracking cookies?",
@@ -138,9 +143,9 @@ export default function HomePage() {
               Your Google Maps link should just work.
             </h1>
             <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-              Fix broken Google Maps short links, convert both ways between
-              Google Maps and Apple Maps, and copy coordinates or Plus Codes. No
-              installation. No account.
+              Fix broken Google Maps short links, strip tracking and sharing
+              parameters, convert both ways between Google Maps and Apple Maps,
+              and copy coordinates or Plus Codes. No installation. No account.
             </p>
           </div>
 
@@ -172,10 +177,14 @@ export default function HomePage() {
                 MapFix works as a server-side Google Maps short URL expander and
                 converter: it resolves redirects over HTTPS, verifies every hop
                 stays on official Google Maps domains, preserves Place IDs,
-                coordinates, and directions, and strips sharing clutter such as{" "}
+                coordinates, and directions, and strips tracking and sharing
+                parameters such as{" "}
                 <code className="font-mono text-xs">g_ep</code>,{" "}
-                <code className="font-mono text-xs">entry</code>, and{" "}
-                <code className="font-mono text-xs">shh</code>. When usable
+                <code className="font-mono text-xs">entry</code>,{" "}
+                <code className="font-mono text-xs">shh</code>,{" "}
+                <code className="font-mono text-xs">utm_*</code>,{" "}
+                <code className="font-mono text-xs">fbclid</code>, and{" "}
+                <code className="font-mono text-xs">gclid</code>. When usable
                 destination data is extracted, MapFix also generates an Apple
                 Maps alternative, exact coordinates, and an Open Location Code
                 (Plus Code) representing those coordinates.
