@@ -143,6 +143,42 @@ describe("POST /api/waitlist route handler", () => {
     expect(fetchSpy.mock.calls[0]?.[0]).toBe("https://hooks.example.com/waitlist");
   });
 
+  it("formats Discord webhooks with content and disabled @everyone mentions", async () => {
+    process.env.WAITLIST_WEBHOOK_URL =
+      "https://discord.com/api/webhooks/123456789/secret-token";
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(null, { status: 204 }));
+
+    const req = new NextRequest("http://localhost:3000/api/waitlist", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": "10.9.0.10",
+      },
+      body: JSON.stringify({
+        email: "ops@delivery.io",
+        workflow: "both",
+        volume: "monthly_1k_5k",
+        pricingPreference: "pro_19_monthly",
+        useCase: "@everyone check this",
+        source: "nav",
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const bodyArg = JSON.parse(
+      String(fetchSpy.mock.calls[0]?.[1]?.body ?? "{}")
+    ) as {
+      content?: string;
+      allowed_mentions?: { parse: string[] };
+    };
+    expect(bodyArg.content).toContain("ops@delivery.io");
+    expect(bodyArg.allowed_mentions).toEqual({ parse: [] });
+  });
+
   it("silently drops honeypot submissions without firing webhook", async () => {
     process.env.WAITLIST_WEBHOOK_URL = "https://hooks.example.com/waitlist";
     const fetchSpy = vi.spyOn(globalThis, "fetch");

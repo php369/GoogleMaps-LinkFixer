@@ -44,9 +44,9 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/bulk?from=nav"
-            className="inline-flex min-h-10 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-medium text-[var(--accent)] transition-colors hover:bg-[var(--accent-soft)] sm:min-h-8 sm:px-2.5 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            className="inline-flex min-h-10 items-center whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:min-h-8 sm:px-2.5 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
-            <span>Bulk &amp; API</span>
+            Bulk &amp; API
           </Link>
           <Link
             href="/#faq"

@@ -346,7 +346,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
                 onClick={handleReset}
                 aria-label="Clear link"
                 title="Clear link"
-                className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
               >
                 <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
@@ -357,7 +357,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
                   onClick={handlePasteFromClipboard}
                   aria-label="Paste from clipboard"
                   title="Paste from clipboard"
-                  className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                  className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
                 >
                   <ClipboardPaste
                     className="h-4 w-4"
@@ -382,7 +382,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
                   strokeWidth={2}
                   aria-hidden="true"
                 />
-                <span>Resolving</span>
+                <span>Working</span>
               </>
             ) : (
               <>
@@ -762,14 +762,14 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
             )
           )}
 
-          {/* Subtle Early Access prompt (shown only after a successful resolution) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)]/70 px-3.5 py-2 text-xs text-[var(--text-secondary)]">
-            <span>Converting a spreadsheet or automating this?</span>
+          {/* Quiet Bulk / API link shown after a resolved result */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5 px-1 text-xs text-[var(--text-muted)]">
+            <span>Have a spreadsheet of links?</span>
             <Link
               href="/bulk?from=result"
-              className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
             >
-              <span>Bulk CSV &amp; API (Early Access)</span>
+              <span>Bulk CSV &amp; API</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>

@@ -77,19 +77,27 @@ async function deliverWaitlistNotification(
       const host = parsedWebhook.hostname.toLowerCase();
       const summary = formatSummaryText(entry, submittedAt);
 
-      const payload =
-        host === "discord.com" || host === "discordapp.com"
-          ? { content: summary }
-          : host === "hooks.slack.com"
-            ? { text: summary }
-            : {
-                event: "mapfix_waitlist_signup",
-                ...entry,
-                workflowLabel: WORKFLOW_LABELS[entry.workflow],
-                volumeLabel: VOLUME_LABELS[entry.volume],
-                pricingLabel: PRICING_LABELS[entry.pricingPreference],
-                submittedAt,
-              };
+      const isDiscordWebhook =
+        host === "discord.com" ||
+        host === "discordapp.com" ||
+        host.endsWith(".discord.com") ||
+        host.endsWith(".discordapp.com");
+
+      const payload = isDiscordWebhook
+        ? {
+            content: summary,
+            allowed_mentions: { parse: [] },
+          }
+        : host === "hooks.slack.com"
+          ? { text: summary }
+          : {
+              event: "mapfix_waitlist_signup",
+              ...entry,
+              workflowLabel: WORKFLOW_LABELS[entry.workflow],
+              volumeLabel: VOLUME_LABELS[entry.volume],
+              pricingLabel: PRICING_LABELS[entry.pricingPreference],
+              submittedAt,
+            };
 
       const res = await fetch(parsedWebhook.toString(), {
         method: "POST",
@@ -266,7 +274,7 @@ export async function POST(req: NextRequest) {
       {
         success: true,
         message:
-          "You're on the Early Access list. We'll email you as soon as Bulk CSV & API opens.",
+          "You are on the waitlist. We will email you when Bulk CSV and API access opens.",
       },
       200,
       {

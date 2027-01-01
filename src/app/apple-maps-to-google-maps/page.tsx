@@ -207,7 +207,7 @@ export default function AppleMapsToGoogleMapsPage() {
                 href="/bulk?from=apple-guide"
                 className="text-[var(--accent)] hover:underline"
               >
-                Need to convert spreadsheets of links? Bulk CSV &amp; API (Early Access)
+                Convert spreadsheets of links with Bulk CSV &amp; API
               </Link>
             </li>
           </ul>

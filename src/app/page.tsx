@@ -139,8 +139,8 @@ export default function HomePage() {
             </h1>
             <p className="text-base leading-relaxed text-[var(--text-secondary)]">
               Fix broken Google Maps short links, convert both ways between
-              Google Maps and Apple Maps, and copy exact coordinates or Plus
-              Codes. No installation. No account.
+              Google Maps and Apple Maps, and copy coordinates or Plus Codes. No
+              installation. No account.
             </p>
           </div>
 
@@ -157,7 +157,7 @@ export default function HomePage() {
           <div className="grid gap-10 md:grid-cols-12">
             <div className="space-y-4 md:col-span-7">
               <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
-                Why short Maps links stall—and what MapFix does
+                Why short Maps links stall
               </h2>
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                 Short links from{" "}
@@ -278,7 +278,7 @@ export default function HomePage() {
                   href="/bulk?from=home"
                   className="inline-flex items-center gap-1 font-medium text-[var(--accent)] hover:underline"
                 >
-                  <span>Bulk CSV &amp; JSON API (Early Access)</span>
+                  <span>Bulk CSV &amp; JSON API</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>

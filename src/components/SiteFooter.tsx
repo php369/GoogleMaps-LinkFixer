@@ -31,7 +31,7 @@ export function SiteFooter() {
           >
             <Link
               href="/bulk?from=footer"
-              className="inline-flex min-h-10 items-center font-medium text-[var(--accent)] transition-colors hover:underline sm:min-h-8"
+              className="inline-flex min-h-10 items-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:min-h-8"
             >
               Bulk CSV &amp; API
             </Link>
