@@ -265,6 +265,13 @@ export default function HomePage() {
                   <span>How to share direct Google Maps links</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
+                <Link
+                  href="/bulk?from=home"
+                  className="inline-flex items-center gap-1 font-medium text-[var(--accent)] hover:underline"
+                >
+                  <span>Bulk CSV &amp; JSON API (Early Access)</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
               </div>
             </div>
 

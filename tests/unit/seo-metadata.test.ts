@@ -3,12 +3,13 @@ import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 
 describe("Sitemap and Robots SEO configuration", () => {
-  it("includes only the 7 intended canonical indexable pages with consistent origin", () => {
+  it("includes only the 8 intended canonical indexable pages with consistent origin", () => {
     const entries = sitemap();
     const urls = entries.map((e) => e.url);
 
     expect(urls).toEqual([
       "https://google-maps-link-fixer.vercel.app/",
+      "https://google-maps-link-fixer.vercel.app/bulk",
       "https://google-maps-link-fixer.vercel.app/how-to-fix-google-maps-links",
       "https://google-maps-link-fixer.vercel.app/why-google-maps-links-are-not-opening",
       "https://google-maps-link-fixer.vercel.app/how-to-share-direct-google-maps-links",

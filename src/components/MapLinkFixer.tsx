@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import {
   AlertCircle,
@@ -742,6 +743,18 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
               </p>
             )
           )}
+
+          {/* Subtle Early Access prompt (shown only after a successful resolution) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)]/70 px-3.5 py-2 text-xs text-[var(--text-secondary)]">
+            <span>Converting a spreadsheet or automating this?</span>
+            <Link
+              href="/bulk?from=result"
+              className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+            >
+              <span>Bulk CSV &amp; API (Early Access)</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       )}
     </div>

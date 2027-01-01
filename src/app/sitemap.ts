@@ -10,9 +10,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }> = [
     {
       path: "/",
-      lastModified: "2026-12-01",
+      lastModified: "2027-01-01",
       changeFrequency: "weekly",
       priority: 1.0,
+    },
+    {
+      path: "/bulk",
+      lastModified: "2027-01-01",
+      changeFrequency: "weekly",
+      priority: 0.7,
     },
     {
       path: "/how-to-fix-google-maps-links",

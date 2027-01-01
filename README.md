@@ -145,6 +145,9 @@ See [`.env.example`](.env.example):
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | No | `https://google-maps-link-fixer.vercel.app` | Canonical base URL for metadata, canonical tags, `sitemap.xml`, `robots.txt`, and JSON-LD. |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | No | — | Google Search Console HTML meta verification token (value of `content="..."`). |
+| `WAITLIST_WEBHOOK_URL` | No | — | Optional HTTPS webhook (Discord, Slack, Google Apps Script, Formspree, or custom JSON endpoint) to receive `/bulk` Early Access waitlist signups. |
+| `RESEND_API_KEY` | No | — | Optional Resend API key to email waitlist signups to `WAITLIST_NOTIFY_EMAIL` (fallback if `WAITLIST_WEBHOOK_URL` is unset). |
+| `WAITLIST_NOTIFY_EMAIL` | No | — | Destination email address for Resend waitlist notifications. |
 
 ---
 
@@ -228,7 +231,7 @@ See [`.env.example`](.env.example):
 4. **Deploy / Redeploy** the application so the verification `<meta name="google-site-verification" ...>` tag renders in server-generated HTML.
 5. **Verify ownership** in Google Search Console.
 6. **Submit the sitemap:** `https://google-maps-link-fixer.vercel.app/sitemap.xml`.
-7. **Use URL Inspection** in Search Console to monitor individual canonical pages (`/`, `/about`, `/how-to-fix-google-maps-links`, `/why-google-maps-links-are-not-opening`, `/how-to-share-direct-google-maps-links`, `/privacy`, `/terms`).
+7. **Use URL Inspection** in Search Console to monitor individual canonical pages (`/`, `/bulk`, `/about`, `/how-to-fix-google-maps-links`, `/why-google-maps-links-are-not-opening`, `/how-to-share-direct-google-maps-links`, `/privacy`, `/terms`).
 
 ---
 

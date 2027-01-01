@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { MapLinkFixer } from "@/components/MapLinkFixer";
-import { GOOGLE_DISCLAIMER, SITE_BRAND } from "@/lib/site";
+import { INDEPENDENT_TRADEMARK_DISCLAIMER, SITE_BRAND } from "@/lib/site";
 
 const TITLE = "Privacy Policy";
 const DESCRIPTION =
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="text-xs text-[var(--text-muted)]">
-            Last updated: December 2026
+            Last updated: January 2027
           </p>
         </header>
 
@@ -66,12 +66,22 @@ export default function PrivacyPage() {
 
         <section className="space-y-3 text-sm leading-relaxed text-[var(--text-secondary)]">
           <h2 className="text-lg font-bold text-[var(--text-primary)]">
-            2. No database storage or user accounts
+            2. No database storage for links &amp; optional Early Access waitlist
           </h2>
           <p>
             MapFix does not require an account or login, and it does not
-            intentionally store submitted links, resolved destinations, or user
-            browsing history in any database or persistent storage.
+            intentionally store submitted Google Maps links, resolved
+            destinations, or browsing history in any database or persistent
+            storage. If you voluntarily submit your email and workflow
+            preferences on the optional{" "}
+            <Link
+              href="/bulk"
+              className="font-medium text-[var(--accent)] hover:underline"
+            >
+              Bulk CSV &amp; API Early Access
+            </Link>{" "}
+            waitlist, that information is used solely to contact you when Early
+            Access launches and is never sold or shared with advertisers.
           </p>
         </section>
 
@@ -135,7 +145,7 @@ export default function PrivacyPage() {
         </section>
 
         <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-xs leading-relaxed text-[var(--text-muted)]">
-          {GOOGLE_DISCLAIMER}
+          {INDEPENDENT_TRADEMARK_DISCLAIMER}
         </p>
       </article>
     </div>
