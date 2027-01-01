@@ -34,6 +34,21 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "google-maps-link-fixer.vercel.app",
+          },
+        ],
+        destination: "https://usemapfix.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

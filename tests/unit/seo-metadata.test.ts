@@ -8,15 +8,15 @@ describe("Sitemap and Robots SEO configuration", () => {
     const urls = entries.map((e) => e.url);
 
     expect(urls).toEqual([
-      "https://google-maps-link-fixer.vercel.app/",
-      "https://google-maps-link-fixer.vercel.app/bulk",
-      "https://google-maps-link-fixer.vercel.app/apple-maps-to-google-maps",
-      "https://google-maps-link-fixer.vercel.app/how-to-fix-google-maps-links",
-      "https://google-maps-link-fixer.vercel.app/why-google-maps-links-are-not-opening",
-      "https://google-maps-link-fixer.vercel.app/how-to-share-direct-google-maps-links",
-      "https://google-maps-link-fixer.vercel.app/about",
-      "https://google-maps-link-fixer.vercel.app/privacy",
-      "https://google-maps-link-fixer.vercel.app/terms",
+      "https://usemapfix.com/",
+      "https://usemapfix.com/bulk",
+      "https://usemapfix.com/apple-maps-to-google-maps",
+      "https://usemapfix.com/how-to-fix-google-maps-links",
+      "https://usemapfix.com/why-google-maps-links-are-not-opening",
+      "https://usemapfix.com/how-to-share-direct-google-maps-links",
+      "https://usemapfix.com/about",
+      "https://usemapfix.com/privacy",
+      "https://usemapfix.com/terms",
     ]);
 
     // Ensure static lastModified dates are deterministic (not regenerated per call)
@@ -29,9 +29,9 @@ describe("Sitemap and Robots SEO configuration", () => {
   it("allows crawling public content while referencing canonical sitemap", () => {
     const config = robots();
     expect(config.sitemap).toBe(
-      "https://google-maps-link-fixer.vercel.app/sitemap.xml"
+      "https://usemapfix.com/sitemap.xml"
     );
-    expect(config.host).toBe("https://google-maps-link-fixer.vercel.app");
+    expect(config.host).toBe("https://usemapfix.com");
     expect(config.rules).toEqual([
       {
         userAgent: "*",

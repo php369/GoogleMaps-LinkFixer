@@ -45,7 +45,7 @@ const CSV_SAMPLE_ROWS = [
   },
 ];
 
-const API_CURL_EXAMPLE = `curl -X POST https://google-maps-link-fixer.vercel.app/api/v1/batch \\
+const API_CURL_EXAMPLE = `curl -X POST https://usemapfix.com/api/v1/batch \\
   -H "Authorization: Bearer mf_live_..." \\
   -H "Content-Type: application/json" \\
   -d '{

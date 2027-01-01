@@ -65,11 +65,12 @@ export default function AboutPage() {
           Note: Several unrelated tools and services exist under the name
           &ldquo;MapFix.&rdquo; This open-source project specifically refers to{" "}
           <strong className="text-[var(--text-primary)]">{SITE_BRAND}</strong>,
-          hosted at{" "}
+          hosted at <code className="font-mono text-xs">usemapfix.com</code>{" "}
+          (formerly{" "}
           <code className="font-mono text-xs">
             google-maps-link-fixer.vercel.app
           </code>
-          . MapFix does not check real-world business existence via the Google
+          ). MapFix does not check real-world business existence via the Google
           Places API and never converts Google-only Place IDs or ambiguous map
           centers into misleading Apple Maps pins.
         </p>

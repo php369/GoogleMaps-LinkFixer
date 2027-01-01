@@ -307,7 +307,7 @@ export async function safePinnedHttpsGet(
         },
         headers: {
           "User-Agent":
-            "Mozilla/5.0 (compatible; MapFix/1.0; +https://google-maps-link-fixer.vercel.app)",
+            "Mozilla/5.0 (compatible; MapFix/1.0; +https://usemapfix.com)",
           Accept:
             "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
           "Accept-Language": "en-US,en;q=0.9",

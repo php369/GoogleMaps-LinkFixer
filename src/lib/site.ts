@@ -8,7 +8,7 @@ export const GOOGLE_DISCLAIMER =
 export const INDEPENDENT_TRADEMARK_DISCLAIMER =
   "MapFix is an independent utility and is not affiliated with, endorsed by, or sponsored by Google LLC or Apple Inc.";
 
-export const DEFAULT_SITE_URL = "https://google-maps-link-fixer.vercel.app";
+export const DEFAULT_SITE_URL = "https://usemapfix.com";
 export const GITHUB_REPO_URL = "https://github.com/php369/GoogleMaps-LinkFixer";
 
 export function getSiteUrl(): string {
