@@ -11,7 +11,7 @@ import {
 
 const TITLE = "About MapFix – Google Maps Link Fixer";
 const DESCRIPTION =
-  "Learn about MapFix – Google Maps Link Fixer, an independent free open-source utility that resolves Google Maps short links into direct URLs and Apple Maps alternatives.";
+  "Learn about MapFix – Google Maps Link Fixer, an independent free open-source utility that resolves Google Maps short links into direct URLs and converts links both ways between Google Maps and Apple Maps.";
 
 export const metadata: Metadata = {
   title: {
@@ -54,11 +54,11 @@ export default function AboutPage() {
           {SITE_PRIMARY_DESCRIPTION} When a{" "}
           <code className="font-mono text-sm">maps.app.goo.gl</code> or{" "}
           <code className="font-mono text-sm">goo.gl/maps</code> short link
-          stalls in an embedded browser or behaves inconsistently across
-          devices, MapFix resolves it server-side, returns a clean, direct{" "}
-          <code className="font-mono text-sm">www.google.com/maps</code> URL,
-          and—when supported destination details exist—offers an Apple Maps
-          alternative alongside exact coordinates and a Plus Code.
+          stalls in an embedded browser—or when someone shares an{" "}
+          <code className="font-mono text-sm">maps.apple.com</code> link with an
+          Android or Windows user—MapFix resolves and converts it cleanly into
+          direct Google Maps and Apple Maps links alongside exact coordinates
+          and a Plus Code when available.
         </p>
 
         <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -95,8 +95,9 @@ export default function AboutPage() {
               <strong className="text-[var(--text-primary)]">
                 Strict security boundaries:
               </strong>{" "}
-              Every input and redirect hop is validated against an explicit
-              Google Maps hostname allowlist with SSRF protections.
+              Every input and redirect hop is validated against isolated Google
+              Maps and Apple Maps hostname allowlists with DNS-pinned SSRF
+              protections.
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">
@@ -127,6 +128,12 @@ export default function AboutPage() {
           aria-label="Helpful links"
           className="flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--border-subtle)] pt-4 text-sm"
         >
+          <Link
+            href="/apple-maps-to-google-maps"
+            className="text-[var(--accent)] hover:underline"
+          >
+            Apple Maps to Google Maps Guide
+          </Link>
           <Link
             href="/how-to-fix-google-maps-links"
             className="text-[var(--accent)] hover:underline"

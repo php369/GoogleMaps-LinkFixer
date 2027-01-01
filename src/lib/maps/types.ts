@@ -2,12 +2,16 @@ export type InputClassification =
   | "VALID_SHORT_MAPS_URL"
   | "VALID_FULL_MAPS_URL"
   | "VALID_LEGACY_MAPS_URL"
+  | "VALID_APPLE_MAPS_URL"
+  | "VALID_SHORT_APPLE_MAPS_URL"
   | "INVALID_URL"
   | "UNSUPPORTED_DOMAIN"
   | "NON_MAPS_GOOGLE_URL"
   | "MALFORMED_URL"
   | "UNRESOLVABLE_SHORT_LINK"
   | "UNVERIFIED_DESTINATION";
+
+export type SourceMapProvider = "google" | "apple";
 
 export type DestinationType =
   | "place"
@@ -28,6 +32,8 @@ export type CoordinateSource =
   | "data_pin"
   | "query_param"
   | "ll_param"
+  | "apple_coordinate"
+  | "apple_sll"
   | "map_center"
   | "viewpoint_param"
   | "dms_path"
@@ -135,9 +141,14 @@ export interface PipelineStageResult<T = unknown> {
 
 export interface FixSuccessResult {
   success: true;
+  sourceProvider: SourceMapProvider;
   classification: Extract<
     InputClassification,
-    "VALID_SHORT_MAPS_URL" | "VALID_FULL_MAPS_URL" | "VALID_LEGACY_MAPS_URL"
+    | "VALID_SHORT_MAPS_URL"
+    | "VALID_FULL_MAPS_URL"
+    | "VALID_LEGACY_MAPS_URL"
+    | "VALID_APPLE_MAPS_URL"
+    | "VALID_SHORT_APPLE_MAPS_URL"
   >;
   resolutionKind: ResolutionKind;
   originalUrl: string;

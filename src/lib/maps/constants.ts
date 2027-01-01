@@ -21,6 +21,21 @@ export const ALL_ALLOWED_HOSTS = new Set<string>([
 ]);
 
 /**
+ * Strictly isolated Apple Maps host allowlists. Kept separate from Google's
+ * ALL_ALLOWED_HOSTS so Google short-link redirect chains can never redirect
+ * outside Google domains.
+ */
+export const APPLE_MAPS_HOSTS = new Set<string>([
+  "maps.apple.com",
+  "beta.maps.apple.com",
+]);
+export const APPLE_SHORT_MAPS_HOSTS = new Set<string>(["maps.apple"]);
+export const APPLE_ALL_ALLOWED_HOSTS = new Set<string>([
+  ...APPLE_MAPS_HOSTS,
+  ...APPLE_SHORT_MAPS_HOSTS,
+]);
+
+/**
  * Hostnames that indicate Google presented an access/consent interstitial
  * rather than a direct Google Maps redirect.
  */
@@ -61,15 +76,16 @@ export const ERROR_MESSAGES: Record<
   { message: string; suggestion: string; httpStatus: number }
 > = {
   INVALID_URL: {
-    message: "Please enter a valid HTTPS Google Maps URL.",
+    message: "Please enter a valid HTTPS Google Maps or Apple Maps URL.",
     suggestion:
-      "Paste the complete link starting with https:// (for example, https://maps.app.goo.gl/...).",
+      "Paste the complete link starting with https:// (for example, https://maps.app.goo.gl/... or https://maps.apple.com/...).",
     httpStatus: 400,
   },
   UNSUPPORTED_DOMAIN: {
-    message: "This doesn't appear to be a supported Google Maps link.",
+    message:
+      "This doesn't appear to be a supported Google Maps or Apple Maps link.",
     suggestion:
-      "MapFix only accepts links from maps.app.goo.gl, goo.gl/maps, google.com/maps, www.google.com/maps, and maps.google.com.",
+      "MapFix accepts Google Maps links (maps.app.goo.gl, goo.gl/maps, google.com/maps, maps.google.com) and Apple Maps links (maps.apple.com, maps.apple/p/...).",
     httpStatus: 400,
   },
   NOT_A_MAPS_URL: {
@@ -139,7 +155,7 @@ export const ERROR_MESSAGES: Record<
   },
   PAYLOAD_TOO_LARGE: {
     message: "The submitted request payload is too large.",
-    suggestion: "Submit a single Google Maps URL under 2,048 characters.",
+    suggestion: "Submit a single Google Maps or Apple Maps URL under 2,048 characters.",
     httpStatus: 413,
   },
   RESOLUTION_FAILED: {

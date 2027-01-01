@@ -1,4 +1,6 @@
 import {
+  APPLE_MAPS_HOSTS,
+  APPLE_SHORT_MAPS_HOSTS,
   FULL_MAPS_HOSTS,
   LEGACY_SHORT_HOSTS,
   MAX_URL_LENGTH,
@@ -9,7 +11,11 @@ import type { ErrorCode, InputClassification } from "./types";
 
 export type ValidClassification = Extract<
   InputClassification,
-  "VALID_SHORT_MAPS_URL" | "VALID_FULL_MAPS_URL" | "VALID_LEGACY_MAPS_URL"
+  | "VALID_SHORT_MAPS_URL"
+  | "VALID_FULL_MAPS_URL"
+  | "VALID_LEGACY_MAPS_URL"
+  | "VALID_APPLE_MAPS_URL"
+  | "VALID_SHORT_APPLE_MAPS_URL"
 >;
 
 export type ClassificationOutcome =
@@ -86,6 +92,27 @@ export function isLegacyGooGlMapsPath(url: URL): boolean {
 export function isValidShortMapsPath(url: URL): boolean {
   const path = url.pathname;
   return /^\/[A-Za-z0-9_-]{2,}\/?$/.test(path);
+}
+
+/**
+ * Checks whether an Apple Maps short share URL uses the `/p/<token>` pattern.
+ */
+export function isValidAppleShortMapsPath(url: URL): boolean {
+  return /^\/p\/[A-Za-z0-9._~-]{4,}\/?$/.test(url.pathname);
+}
+
+/**
+ * Checks whether a maps.apple.com URL uses a recognized Apple Maps route
+ * (classic `/` or unified `/place`, `/search`, `/directions`).
+ */
+export function isValidAppleMapsPath(url: URL): boolean {
+  const path = url.pathname.toLowerCase().replace(/\/+$/, "") || "/";
+  return (
+    path === "/" ||
+    path === "/place" ||
+    path === "/search" ||
+    path === "/directions"
+  );
 }
 
 /**
@@ -281,11 +308,60 @@ export function classifySubmittedInput(rawInput: unknown): ClassificationOutcome
     };
   }
 
+  if (APPLE_SHORT_MAPS_HOSTS.has(normalizedHostname)) {
+    if (!isValidAppleShortMapsPath(parsed)) {
+      return {
+        ok: false,
+        classification: "MALFORMED_URL",
+        normalizedHostname,
+        errorCode: "INVALID_URL",
+        detail: "maps.apple URL is missing a valid /p/<token> short link path.",
+      };
+    }
+    return {
+      ok: true,
+      classification: "VALID_SHORT_APPLE_MAPS_URL",
+      url: parsed,
+      normalizedHostname,
+      detail: "Recognized maps.apple short link.",
+    };
+  }
+
+  if (APPLE_MAPS_HOSTS.has(normalizedHostname)) {
+    if (isValidAppleShortMapsPath(parsed)) {
+      return {
+        ok: true,
+        classification: "VALID_SHORT_APPLE_MAPS_URL",
+        url: parsed,
+        normalizedHostname,
+        detail: `Recognized ${normalizedHostname}/p/ short Apple Maps link.`,
+      };
+    }
+
+    if (!isValidAppleMapsPath(parsed)) {
+      return {
+        ok: false,
+        classification: "MALFORMED_URL",
+        normalizedHostname,
+        errorCode: "NOT_A_MAPS_URL",
+        detail: `Path "${parsed.pathname}" on ${normalizedHostname} is not a recognized Apple Maps route.`,
+      };
+    }
+
+    return {
+      ok: true,
+      classification: "VALID_APPLE_MAPS_URL",
+      url: parsed,
+      normalizedHostname,
+      detail: `Recognized ${normalizedHostname} Apple Maps URL.`,
+    };
+  }
+
   return {
     ok: false,
     classification: "UNSUPPORTED_DOMAIN",
     normalizedHostname,
     errorCode: "UNSUPPORTED_DOMAIN",
-    detail: `Hostname "${normalizedHostname}" is not an allowed Google Maps domain.`,
+    detail: `Hostname "${normalizedHostname}" is not an allowed Google Maps or Apple Maps domain.`,
   };
 }

@@ -1,7 +1,17 @@
 export { generateAppleMapsUrl } from "./apple-maps";
+export {
+  buildGoogleMapsUrlFromAppleDestination,
+  cleanAppleMapsSourceUrl,
+  inspectAppleMapsDestination,
+  inspectAppleMapsDestinationDetailed,
+  verifyConvertedGoogleMapsOutput,
+} from "./apple-maps-input";
 export { classifySubmittedInput } from "./classifier";
 export {
   ALL_ALLOWED_HOSTS,
+  APPLE_ALL_ALLOWED_HOSTS,
+  APPLE_MAPS_HOSTS,
+  APPLE_SHORT_MAPS_HOSTS,
   ERROR_MESSAGES,
   MANUAL_SHARE_INSTRUCTIONS,
   MAX_JSON_BODY_BYTES,
@@ -66,4 +76,5 @@ export type {
   PlusCodeResult,
   ResolutionKind,
   SafeHttpFetcher,
+  SourceMapProvider,
 } from "./types";

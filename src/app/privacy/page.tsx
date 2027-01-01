@@ -57,10 +57,10 @@ export default function PrivacyPage() {
             1. How submitted links are processed
           </h2>
           <p>
-            When you submit a Google Maps URL to {SITE_BRAND}, the URL is
-            processed on our server solely to validate the domain, resolve HTTP
-            redirects when needed, inspect the destination structure, and return
-            a clean direct URL to your browser.
+            When you submit a Google Maps or Apple Maps URL to {SITE_BRAND}, the
+            URL is processed on our server solely to validate the domain,
+            resolve HTTP redirects when needed, inspect the destination
+            structure, and return a clean direct URL to your browser.
           </p>
         </section>
 
@@ -127,20 +127,26 @@ export default function PrivacyPage() {
 
         <section className="space-y-3 text-sm leading-relaxed text-[var(--text-secondary)]">
           <h2 className="text-lg font-bold text-[var(--text-primary)]">
-            5. Third-party Google infrastructure
+            5. Third-party Google &amp; Apple infrastructure
           </h2>
           <p>
             To resolve shortened links (such as{" "}
-            <code className="font-mono text-xs">maps.app.goo.gl</code> or{" "}
-            <code className="font-mono text-xs">goo.gl/maps</code>), our server
-            sends an outbound HTTPS request to Google&apos;s servers containing
-            the short link path you submitted. Google&apos;s infrastructure
-            receives that request during resolution and handles it under
-            Google&apos;s own privacy policies. When you click{" "}
+            <code className="font-mono text-xs">maps.app.goo.gl</code>,{" "}
+            <code className="font-mono text-xs">goo.gl/maps</code>, or{" "}
+            <code className="font-mono text-xs">maps.apple/p/...</code>), our
+            server sends an outbound HTTPS request to Google&apos;s or
+            Apple&apos;s servers containing the short link path you submitted.
+            Full <code className="font-mono text-xs">google.com/maps</code> and{" "}
+            <code className="font-mono text-xs">maps.apple.com</code> links are
+            parsed locally without contacting Google or Apple. When you click{" "}
             <strong className="text-[var(--text-primary)]">
               Open in Maps
+            </strong>{" "}
+            or{" "}
+            <strong className="text-[var(--text-primary)]">
+              Open in Apple Maps
             </strong>
-            , your browser connects directly to Google Maps.
+            , your browser connects directly to that provider.
           </p>
         </section>
 

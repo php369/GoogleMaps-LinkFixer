@@ -168,12 +168,13 @@ export const defaultDnsResolver: DnsResolver = async (
  */
 export async function resolveAndVerifyPublicIps(
   hostname: string,
-  dnsResolver: DnsResolver = defaultDnsResolver
+  dnsResolver: DnsResolver = defaultDnsResolver,
+  allowedHosts: ReadonlySet<string> = ALL_ALLOWED_HOSTS
 ): Promise<string[]> {
-  if (!isAllowedMapsHostname(hostname)) {
+  if (!allowedHosts.has(hostname)) {
     throw new SecurityValidationError(
       "REDIRECT_SECURITY_REJECTED",
-      "Hostname is not in the supported Google Maps allowlist."
+      "Hostname is not in the supported Maps allowlist."
     );
   }
 
@@ -234,7 +235,8 @@ export class SecurityValidationError extends Error {
 export async function safePinnedHttpsGet(
   targetUrl: URL,
   signal: AbortSignal,
-  dnsResolver: DnsResolver = defaultDnsResolver
+  dnsResolver: DnsResolver = defaultDnsResolver,
+  allowedHosts: ReadonlySet<string> = ALL_ALLOWED_HOSTS
 ): Promise<HttpResponseData> {
   if (targetUrl.protocol !== "https:") {
     throw new SecurityValidationError(
@@ -244,14 +246,18 @@ export async function safePinnedHttpsGet(
   }
 
   const hostname = normalizeHostname(targetUrl.hostname);
-  if (!hostname || !isAllowedMapsHostname(hostname)) {
+  if (!hostname || !allowedHosts.has(hostname)) {
     throw new SecurityValidationError(
       "REDIRECT_SECURITY_REJECTED",
-      "Target hostname is outside the Google Maps allowlist."
+      "Target hostname is outside the allowed Maps domains."
     );
   }
 
-  const verifiedIps = await resolveAndVerifyPublicIps(hostname, dnsResolver);
+  const verifiedIps = await resolveAndVerifyPublicIps(
+    hostname,
+    dnsResolver,
+    allowedHosts
+  );
   const pinnedIp = verifiedIps[0]!;
   const pinnedFamily = net.isIP(pinnedIp) === 6 ? 6 : 4;
 

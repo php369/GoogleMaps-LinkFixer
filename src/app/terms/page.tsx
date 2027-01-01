@@ -44,7 +44,7 @@ export default function TermsPage() {
             Terms of Use
           </h1>
           <p className="text-xs text-[var(--text-muted)]">
-            Last updated: November 2026
+            Last updated: January 2027
           </p>
         </header>
 
@@ -85,11 +85,12 @@ export default function TermsPage() {
             3. Acceptable use
           </h2>
           <p>
-            You agree to use MapFix only for resolving legitimate Google Maps
-            URLs for personal, informational, or everyday sharing purposes. You
-            must not send automated high-volume traffic, attempt to bypass rate
-            limits, probe internal infrastructure, or submit malicious payloads
-            to the <code className="font-mono text-xs">/api/fix</code> endpoint.
+            You agree to use MapFix only for resolving or converting legitimate
+            Google Maps and Apple Maps URLs for personal, informational, or
+            everyday sharing purposes. You must not send automated high-volume
+            traffic, attempt to bypass rate limits, probe internal
+            infrastructure, or submit malicious payloads to the{" "}
+            <code className="font-mono text-xs">/api/fix</code> endpoint.
           </p>
         </section>
 

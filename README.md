@@ -1,10 +1,10 @@
 # MapFix – Google Maps Link Fixer
 
-**An independent, free, open-source utility that resolves supported Google Maps short links into direct URLs and generates Apple Maps alternatives, verified coordinates, and Plus Codes when available.**
+**An independent, free, open-source utility that resolves Google Maps short links into direct URLs, converts links both ways between Google Maps and Apple Maps, and extracts verified coordinates and Plus Codes when available.**
 
 **Live Site:** [https://google-maps-link-fixer.vercel.app/](https://google-maps-link-fixer.vercel.app/)
 
-When shortened Google Maps URLs (`maps.app.goo.gl` or legacy `goo.gl/maps`) stall in embedded webviews, fail to redirect across browsers, or get stuck loading on iPhone or desktop, MapFix resolves the redirect server-side, inspects the destination structure, strips share-sheet tracking parameters, outputs a clean, direct `https://www.google.com/maps...` link, and provides an Apple Maps alternative plus coordinates and a Plus Code when supported by the extracted destination data.
+When shortened Google Maps URLs (`maps.app.goo.gl` or legacy `goo.gl/maps`) stall in embedded webviews, fail to redirect across browsers, or get stuck loading on iPhone or desktop—or when you receive an Apple Maps link (`maps.apple.com`) on Android or Windows—MapFix resolves and converts the URL cleanly into direct Google Maps and Apple Maps links alongside exact coordinates and a Plus Code when available.
 
 > **Disclaimer:** MapFix is an independent utility and is not affiliated with, endorsed by, or sponsored by Google LLC or Apple Inc.
 
@@ -13,7 +13,7 @@ When shortened Google Maps URLs (`maps.app.goo.gl` or legacy `goo.gl/maps`) stal
 ## Features
 
 - **Server-Side Short Link Expansion:** Resolves `https://maps.app.goo.gl/...` and legacy `https://goo.gl/maps/...` links without browser extensions, accounts, or Google Maps API keys.
-- **Apple Maps Conversion (When Supported):** Generates `https://maps.apple.com/...` alternatives (`place`, `search`, or `directions`) from extracted coordinates, place names, addresses, search queries, or routes—while explicitly withholding conversion for Google Place ID-only, shortlist, incomplete, or map-center-only URLs.
+- **Two-Way Google Maps ↔ Apple Maps Conversion:** Converts Google Maps links into `https://maps.apple.com/...` alternatives AND converts Apple Maps links (`maps.apple.com/place`, `/search`, `/directions`, and classic `?ll=`, `?sll=`, `?q=`, `?address=`, `?daddr=` URLs) into official `https://www.google.com/maps/...` links—while explicitly withholding conversion for provider-only IDs (Google Place ID-only, Apple `place-id`/`auid`-only, opaque `maps.apple/p/...` links) and map-center-only URLs.
 - **Verified Coordinates & Open Location Code (Plus Codes):** Preserves verified destination coordinates with original decimal or DMS arcsecond precision (strictly separating viewport-only `/@lat,lng`, `center=`, and query-biased `ll=` map centers) and encodes global Plus Codes locally using Google's official open-source Open Location Code algorithm. Plain coordinate URLs (such as `?q=lat,lng` or standalone `?ll=lat,lng`) encode a coordinate pin and Plus Code representing those supplied coordinates, not a verified business listing.
 - **Destination Semantics Preservation:** Distinguishes **Place**, **Directions** (including incomplete `/maps/dir/?api=1` links), **Search**, **Coordinates / Dropped Pin** (including `0,0` and DMS coordinates), **Shortlists** (`map_action=shortlist&place_ids=...`), and **Placelists** (`/maps/placelists/list/...`)—never flattening routes or dropped pins into generic text searches.
 - **Tracking Clutter Removal:** Strips share-sheet parameters (`g_ep`, `g_st`, `entry`, `lucs`, `skid`, `coh`, `shh`, `shs`, `shorturl`, `utm_*`, `fbclid`, `gclid`) while keeping Place IDs (`query_place_id`, `place_id`, `ftid`, `cid`), coordinates, and route parameters intact.
@@ -73,10 +73,12 @@ flowchart LR
 
 | Format | Example | Support |
 | --- | --- | --- |
-| Modern Short Link | `https://maps.app.goo.gl/...` | Resolved server-side via HTTPS redirects |
-| Legacy Short Link | `https://goo.gl/maps/...` | Resolved server-side (`/maps/` path required) |
-| Full Maps URL | `https://www.google.com/maps/...` & `https://google.com/maps/...` | Validated, inspected, and cleaned directly |
-| Classic Subdomain | `https://maps.google.com/...` | Normalized to `www.google.com/maps` and cleaned |
+| Modern Google Short Link | `https://maps.app.goo.gl/...` | Resolved server-side via HTTPS redirects |
+| Legacy Google Short Link | `https://goo.gl/maps/...` | Resolved server-side (`/maps/` path required) |
+| Full Google Maps URL | `https://www.google.com/maps/...` & `https://google.com/maps/...` | Validated, inspected, and cleaned directly |
+| Classic Google Subdomain | `https://maps.google.com/...` | Normalized to `www.google.com/maps` and cleaned |
+| Apple Maps Unified & Classic | `https://maps.apple.com/...` (`beta.maps.apple.com`) | Parsed locally and converted to direct Google Maps URL + Coordinates + Plus Code |
+| Apple Maps Short Link | `https://maps.apple/p/...` | Resolved via isolated Apple-only HTTPS allowlist when it redirects to coordinates/address; otherwise reports honest caveat |
 
 Unsupported domains, deceptive lookalikes (e.g., `google.com.example.org`), non-Maps Google services (e.g., `google.com/search`, `goo.gl/forms`), embedded credentials, non-443 ports, and non-HTTPS schemes are rejected.
 
@@ -85,7 +87,7 @@ Unsupported domains, deceptive lookalikes (e.g., `google.com.example.org`), non-
 ## Security Model & Known Limitations
 
 ### Security Controls
-1. **Strict Hostname Allowlisting:** Only `maps.app.goo.gl`, `goo.gl/maps/...`, `google.com/maps/...`, `www.google.com/maps/...`, and `maps.google.com` are accepted. Punycode/IDN homographs and IP literals are rejected.
+1. **Strict Hostname Allowlisting:** Google Maps inputs and redirects are strictly limited to `maps.app.goo.gl`, `goo.gl/maps/...`, `google.com/maps/...`, `www.google.com/maps/...`, and `maps.google.com`. Apple Maps inputs and short-link redirects use a separate isolated allowlist (`maps.apple.com`, `beta.maps.apple.com`, `maps.apple/p/...`) so Google short links can never redirect to Apple hosts and vice versa. Punycode/IDN homographs and IP literals are rejected.
 2. **HTTPS-Only Outbound Requests:** Non-HTTPS inputs and HTTP redirect downgrades are rejected.
 3. **DNS Rebinding & Private IP Blocking:** Before connecting, `resolveAndVerifyPublicIps` verifies every A/AAAA record is a public, routable IP (blocking loopback, RFC1918, CGNAT `100.64.0.0/10`, link-local/cloud metadata `169.254.169.254`, ULA, multicast, and IPv4-mapped IPv6) and pins the socket directly to the verified IP.
 4. **Hop, Time, and Size Caps:** Maximum 8 redirect hops, 8-second request timeout, 256 KB upstream response limit, and 4 KB JSON request body limit.
@@ -168,6 +170,7 @@ See [`.env.example`](.env.example):
 ```json
 {
   "success": true,
+  "sourceProvider": "google",
   "classification": "VALID_SHORT_MAPS_URL",
   "resolutionKind": "resolved",
   "originalUrl": "https://maps.app.goo.gl/example",
@@ -231,7 +234,7 @@ See [`.env.example`](.env.example):
 4. **Deploy / Redeploy** the application so the verification `<meta name="google-site-verification" ...>` tag renders in server-generated HTML.
 5. **Verify ownership** in Google Search Console.
 6. **Submit the sitemap:** `https://google-maps-link-fixer.vercel.app/sitemap.xml`.
-7. **Use URL Inspection** in Search Console to monitor individual canonical pages (`/`, `/bulk`, `/about`, `/how-to-fix-google-maps-links`, `/why-google-maps-links-are-not-opening`, `/how-to-share-direct-google-maps-links`, `/privacy`, `/terms`).
+7. **Use URL Inspection** in Search Console to monitor individual canonical pages (`/`, `/bulk`, `/apple-maps-to-google-maps`, `/about`, `/how-to-fix-google-maps-links`, `/why-google-maps-links-are-not-opening`, `/how-to-share-direct-google-maps-links`, `/privacy`, `/terms`).
 
 ---
 

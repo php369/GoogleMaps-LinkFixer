@@ -25,10 +25,12 @@ import type {
   ExtractedDestination,
   PlusCodeResult,
   ResolutionKind,
+  SourceMapProvider,
 } from "@/lib/maps/types";
 
 interface ApiSuccessResponse {
   success: true;
+  sourceProvider?: SourceMapProvider;
   classification: string;
   resolutionKind?: ResolutionKind;
   originalUrl: string;
@@ -90,9 +92,11 @@ function getStatusPresentation(res: ApiSuccessResponse): {
   if (res.verificationStatus === "accepted_unverified") {
     return {
       label:
-        res.resolutionKind === "resolved"
-          ? "Resolved · Unverified"
-          : "Accepted · Unverified",
+        res.sourceProvider === "apple"
+          ? "Converted · Unverified"
+          : res.resolutionKind === "resolved"
+            ? "Resolved · Unverified"
+            : "Accepted · Unverified",
       badgeClass:
         "bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800/60",
       dotClass: "bg-amber-500",
@@ -102,7 +106,12 @@ function getStatusPresentation(res: ApiSuccessResponse): {
   }
 
   return {
-    label: res.resolutionKind === "resolved" ? "Resolved" : "Verified Structure",
+    label:
+      res.sourceProvider === "apple"
+        ? "Converted to Google Maps"
+        : res.resolutionKind === "resolved"
+          ? "Resolved"
+          : "Verified Structure",
     badgeClass:
       "bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/60",
     dotClass: "bg-emerald-500",
@@ -188,9 +197,9 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
       setResult(null);
       setErrorState({
         code: "INVALID_URL",
-        message: "Paste a Google Maps link first.",
+        message: "Paste a Google Maps or Apple Maps link first.",
         suggestion:
-          "Example: https://maps.app.goo.gl/... or https://www.google.com/maps/...",
+          "Example: https://maps.app.goo.gl/... or https://maps.apple.com/...",
       });
       inputRef.current?.focus();
       return;
@@ -294,6 +303,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
   const DestMeta = result ? DESTINATION_LABELS[result.destinationType] : null;
   const DestIcon = DestMeta?.icon ?? MapPin;
   const statusUI = result ? getStatusPresentation(result) : null;
+  const isAppleSource = result?.sourceProvider === "apple";
   const destCoords = result?.extracted.coordinates;
   const combinedCoords = destCoords
     ? `${destCoords.latText}, ${destCoords.lngText}`
@@ -309,7 +319,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
     >
       <form onSubmit={handleSubmit} noValidate>
         <label htmlFor={inputId} className="sr-only">
-          Google Maps URL
+          Google Maps or Apple Maps URL
         </label>
 
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -327,7 +337,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
               aria-invalid={errorState ? "true" : "false"}
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              placeholder="Paste your Google Maps link here..."
+              placeholder="Paste a Google Maps or Apple Maps link..."
               className="h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] pr-12 pl-3.5 font-mono text-base sm:text-sm text-[var(--text-primary)] placeholder:font-sans placeholder:text-[var(--text-muted)] transition-[border-color,box-shadow] duration-150 focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20"
             />
             {urlInput.length > 0 && !isLoading ? (
@@ -376,7 +386,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
               </>
             ) : (
               <>
-                <span>Fix Maps Link</span>
+                <span>Fix or Convert</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               </>
             )}
@@ -395,9 +405,13 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
           <span className="font-mono text-[11px] text-[var(--text-secondary)]">
             goo.gl/maps
           </span>
-          , and{" "}
+          ,{" "}
           <span className="font-mono text-[11px] text-[var(--text-secondary)]">
             google.com/maps
+          </span>
+          , and{" "}
+          <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+            maps.apple.com
           </span>
         </p>
       </form>
@@ -405,7 +419,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
       {/* Screen-reader status updates */}
       <div className="sr-only" aria-live="polite">
         {isLoading
-          ? "Resolving Google Maps link."
+          ? "Processing maps link."
           : result
             ? `${statusUI?.label ?? "Processed"}: ${result.directUrl}`
             : errorState
@@ -464,12 +478,12 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
       {/* Result Container */}
       {result && DestMeta && statusUI && (
         <div
-          aria-label="Processed Google Maps link"
+          aria-label="Processed maps link"
           className="mt-3 space-y-2.5"
         >
           {/* 1. Google Maps Primary Output */}
           <section
-            aria-label="Google Maps link"
+            aria-label={isAppleSource ? "Converted Google Maps link" : "Google Maps link"}
             className={`rounded-xl border p-3 sm:p-3.5 ${statusUI.panelBorderClass}`}
           >
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
@@ -494,7 +508,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
               <div className="flex w-full items-center gap-1.5 sm:w-auto">
                 <CopyActionButton
                   copied={copiedTarget === "google"}
-                  label="Copy Fixed Link"
+                  label={isAppleSource ? "Copy Google Link" : "Copy Fixed Link"}
                   variant="primary"
                   className="h-11 flex-1 sm:h-9 sm:flex-none"
                   onClick={() => copyText("google", result.directUrl)}
@@ -507,7 +521,7 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
                   title="Open in Google Maps"
                   className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-[background-color,transform] duration-150 ease-[var(--ease-out-snappy)] hover:bg-[var(--bg-subtle)] active:scale-[0.96] sm:h-9 sm:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                 >
-                  <span>Open in Maps</span>
+                  <span>{isAppleSource ? "Open in Google Maps" : "Open in Maps"}</span>
                   <ExternalLink
                     className="h-3.5 w-3.5 text-[var(--text-muted)]"
                     strokeWidth={1.75}
@@ -578,10 +592,12 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
             </p>
           </section>
 
-          {/* 2. Apple Maps Alternative */}
+          {/* 2. Apple Maps Alternative or Preserved Source */}
           {result.appleMaps.supported ? (
             <section
-              aria-label="Apple Maps alternative"
+              aria-label={
+                isAppleSource ? "Original Apple Maps link" : "Apple Maps alternative"
+              }
               className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 sm:p-3.5"
             >
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -592,7 +608,9 @@ export function MapLinkFixer({ variant = "hero" }: MapLinkFixerProps) {
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
-                    Apple Maps alternative
+                    {isAppleSource
+                      ? "Original Apple Maps link"
+                      : "Apple Maps alternative"}
                   </span>
                   <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
                     {result.appleMaps.kind}

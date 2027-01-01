@@ -27,9 +27,9 @@ const FAQS = [
       "Paste your maps.app.goo.gl or goo.gl/maps URL into MapFix – Google Maps Link Fixer and select Fix Maps Link. MapFix resolves the redirect on the server, checks the destination structure, removes sharing clutter, and gives you a direct google.com/maps link to copy—plus an Apple Maps alternative when supported.",
   },
   {
-    question: "Can MapFix convert a Google Maps link into an Apple Maps link?",
+    question: "Can MapFix convert links both ways between Google Maps and Apple Maps?",
     answer:
-      "Yes, when enough destination information is present in the URL. MapFix generates an Apple Maps place, search, or directions alternative from extracted coordinates, place names, addresses, search queries, or routes. Google-specific Place ID-only links, incomplete routes, and map-center-only views cannot be directly converted into Apple Maps pins, and Apple Maps may display different business listings or search results than Google Maps.",
+      "Yes. Paste a Google Maps link (maps.app.goo.gl, goo.gl/maps, or google.com/maps) to get a fixed direct Google Maps URL plus an Apple Maps alternative, or paste an Apple Maps link (maps.apple.com) to convert it into a direct Google Maps URL—along with verified coordinates and a Plus Code when available. Provider-specific ID-only links (such as Google Place ID-only URLs or Apple Place ID / maps.apple/p/... short links without coordinates or an address) cannot be converted directly, and listings or search results may differ between Google Maps and Apple Maps.",
   },
   {
     question: "Why does a coordinate link look different in Google Maps and Apple Maps?",
@@ -74,6 +74,10 @@ const SUPPORTED_URLS = [
   {
     host: "maps.google.com/...",
     note: "Classic Maps subdomain links with query or Place parameters",
+  },
+  {
+    host: "maps.apple.com/...",
+    note: "Apple Maps Place, Search, Directions, and classic coordinate links (converts to Google Maps)",
   },
 ];
 
@@ -134,9 +138,9 @@ export default function HomePage() {
               Your Google Maps link should just work.
             </h1>
             <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-              Fix Google Maps links, create Apple Maps alternatives when
-              available, and share locations without the hassle. No
-              installation. No account.
+              Fix broken Google Maps short links, convert both ways between
+              Google Maps and Apple Maps, and copy exact coordinates or Plus
+              Codes. No installation. No account.
             </p>
           </div>
 
@@ -188,48 +192,46 @@ export default function HomePage() {
 
               <div className="space-y-2 pt-1">
                 <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                  How Apple Maps conversion works
+                  Two-way Google Maps &harr; Apple Maps conversion
                 </h3>
                 <ul className="space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                   <li>
                     <strong className="text-[var(--text-primary)]">
-                      Coordinates:
+                      Coordinates &amp; dropped pins:
                     </strong>{" "}
-                    Builds an Apple Maps place link using the exact extracted
-                    latitude and longitude (as a coordinate pin, not a verified
-                    business).
+                    Converts verified coordinates cleanly in both directions (exact
+                    coordinate pin in Apple Maps or Google Maps) alongside an Open
+                    Location Code (Plus Code).
                   </li>
                   <li>
                     <strong className="text-[var(--text-primary)]">
-                      Place name or address:
+                      Place name, address, search &amp; directions:
                     </strong>{" "}
-                    Builds an Apple Maps place or search link depending on
-                    whether verified pin coordinates are available.
+                    Preserves names, addresses, search queries, and complete routes
+                    (including driving, walking, transit, and cycling modes) across
+                    both providers.
                   </li>
                   <li>
                     <strong className="text-[var(--text-primary)]">
-                      Search query &amp; directions:
+                      Honest boundaries:
                     </strong>{" "}
-                    Preserves extracted queries as Apple Maps search links and
-                    complete routes as Apple Maps directions links.
-                  </li>
-                  <li>
-                    <strong className="text-[var(--text-primary)]">
-                      Unsupported &amp; viewport-only URLs:
-                    </strong>{" "}
-                    Google Place ID-only links, shortlists, incomplete routes,
-                    and ambiguous map-center coordinates (such as{" "}
-                    <code className="font-mono">/@lat,lng</code> or{" "}
-                    <code className="font-mono">center=</code>) are never
-                    turned into fabricated pins. Apple Maps may display different
-                    listings or search results than Google Maps.
+                    Provider-only IDs (Google Place ID-only links, Apple{" "}
+                    <code className="font-mono">place-id</code> /{" "}
+                    <code className="font-mono">auid</code> links, or opaque{" "}
+                    <code className="font-mono">maps.apple/p/...</code> links
+                    without coordinates) and viewport-only centers (
+                    <code className="font-mono">/@lat,lng</code>,{" "}
+                    <code className="font-mono">center=</code>,{" "}
+                    <code className="font-mono">sll=</code>) are never turned into
+                    fabricated pins. Listings may differ between Google Maps and
+                    Apple Maps.
                   </li>
                 </ul>
               </div>
 
               <div className="space-y-2 pt-1">
                 <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                  Supported Google Maps URLs
+                  Supported Google Maps &amp; Apple Maps URLs
                 </h3>
                 <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
                   {SUPPORTED_URLS.map((item) => (
@@ -244,6 +246,13 @@ export default function HomePage() {
               </div>
 
               <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2 text-sm">
+                <Link
+                  href="/apple-maps-to-google-maps"
+                  className="inline-flex items-center gap-1 font-medium text-[var(--accent)] hover:underline"
+                >
+                  <span>Convert Apple Maps to Google Maps</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
                 <Link
                   href="/how-to-fix-google-maps-links"
                   className="inline-flex items-center gap-1 font-medium text-[var(--accent)] hover:underline"

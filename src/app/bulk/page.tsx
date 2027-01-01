@@ -6,7 +6,7 @@ import { INDEPENDENT_TRADEMARK_DISCLAIMER, SITE_BRAND } from "@/lib/site";
 
 const TITLE = "Bulk CSV & JSON API (Early Access)";
 const DESCRIPTION =
-  "Convert spreadsheets of Google Maps short links or automate location normalization via JSON API—direct Google Maps URLs, Apple Maps alternatives, exact coordinates, and Plus Codes.";
+  "Convert spreadsheets of Google Maps or Apple Maps links or automate location normalization via JSON API—direct Google Maps URLs, Apple Maps alternatives, exact coordinates, and Plus Codes.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -45,13 +45,13 @@ export default function BulkEarlyAccessPage() {
               Early Access · Free Web Tool Stays Free &amp; Open Source
             </span>
             <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl sm:leading-[1.12]">
-              Fix thousands of Google Maps links at once.
+              Fix and convert thousands of Maps links at once.
             </h1>
             <p className="text-base leading-relaxed text-[var(--text-secondary)]">
               Upload a CSV/Excel file or call a clean JSON API to expand{" "}
               <code className="font-mono text-sm">maps.app.goo.gl</code> links
-              into direct Google Maps URLs, Apple Maps alternatives, verified
-              coordinates, and Open Location Codes (Plus Codes).
+              and convert both ways between Google Maps and Apple Maps—with
+              verified coordinates and Open Location Codes (Plus Codes).
             </p>
           </div>
         </div>

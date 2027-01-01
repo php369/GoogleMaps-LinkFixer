@@ -23,9 +23,9 @@ const googleVerification =
   process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || undefined;
 
 const HOMEPAGE_TITLE =
-  "Google Maps Link Fixer – Fix & Convert Maps Short Links | MapFix";
+  "Google Maps Link Fixer & Apple Maps Converter | MapFix";
 const HOMEPAGE_DESCRIPTION =
-  "Fix Google Maps short links that won't open, convert supported maps.app.goo.gl URLs into direct Google Maps links, and get Apple Maps alternatives when destination data allows. Free and no installation required.";
+  "Fix Google Maps short links that won't open, convert links both ways between Google Maps and Apple Maps, and extract verified coordinates and Plus Codes. Free, open-source, no installation required.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

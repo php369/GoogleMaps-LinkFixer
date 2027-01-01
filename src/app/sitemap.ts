@@ -21,6 +21,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      path: "/apple-maps-to-google-maps",
+      lastModified: "2027-01-01",
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
       path: "/how-to-fix-google-maps-links",
       lastModified: "2026-12-01",
       changeFrequency: "monthly",

@@ -48,6 +48,12 @@ export function SiteFooter() {
               How It Works
             </Link>
             <Link
+              href="/apple-maps-to-google-maps"
+              className="inline-flex min-h-10 items-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:min-h-8"
+            >
+              Apple &harr; Google
+            </Link>
+            <Link
               href="/how-to-fix-google-maps-links"
               className="inline-flex min-h-10 items-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:min-h-8"
             >

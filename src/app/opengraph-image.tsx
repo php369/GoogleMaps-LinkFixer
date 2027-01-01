@@ -8,7 +8,7 @@ export const size = {
 export const contentType = "image/png";
 
 export const alt =
-  "MapFix – Google Maps Link Fixer: Paste, Resolve, and Copy direct Google Maps links";
+  "MapFix – Google Maps Link Fixer & Apple Maps Converter: Paste, Resolve, and Convert maps links";
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -112,9 +112,9 @@ export default function OpenGraphImage() {
               color: "#4b5563",
             }}
           >
-            Fix supported maps.app.goo.gl short links into direct Google Maps
-            URLs, with Apple Maps alternatives, coordinates, and Plus Codes
-            when available.
+            Fix Google Maps short links into direct URLs, convert both ways
+            between Google Maps and Apple Maps, and extract verified
+            coordinates and Plus Codes.
           </div>
         </div>
 
@@ -130,7 +130,7 @@ export default function OpenGraphImage() {
             color: "#6b7280",
           }}
         >
-          <span>maps.app.goo.gl &rarr; www.google.com/maps</span>
+          <span>Google Maps &harr; Apple Maps &middot; Coordinates &middot; Plus Codes</span>
           <span>Independent Open-Source Utility</span>
         </div>
       </div>

@@ -153,6 +153,7 @@ export async function POST(req: NextRequest) {
       return jsonNoStore(
         {
           success: true,
+          sourceProvider: result.sourceProvider,
           classification: result.classification,
           resolutionKind: result.resolutionKind,
           originalUrl: result.originalUrl,
@@ -208,7 +209,8 @@ export async function GET() {
       success: false,
       error: {
         code: "INVALID_URL",
-        message: "Use POST /api/fix with a JSON body containing a Google Maps URL.",
+        message:
+          "Use POST /api/fix with a JSON body containing a Google Maps or Apple Maps URL.",
       },
     },
     405,
