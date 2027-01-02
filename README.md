@@ -2,7 +2,7 @@
 
 **An independent, free, open-source utility that resolves Google Maps short links into direct URLs, converts links both ways between Google Maps and Apple Maps, and extracts verified coordinates and Plus Codes when available.**
 
-**Live Site:** [https://google-maps-link-fixer.vercel.app/](https://google-maps-link-fixer.vercel.app/)
+**Live Site:** [https://usemapfix.com/](https://usemapfix.com/)
 
 When shortened Google Maps URLs (`maps.app.goo.gl` or legacy `goo.gl/maps`) stall in embedded webviews, fail to redirect across browsers, or get stuck loading on iPhone or desktop—or when you receive an Apple Maps link (`maps.apple.com`) on Android or Windows—MapFix resolves and converts the URL cleanly into direct Google Maps and Apple Maps links alongside exact coordinates and a Plus Code when available.
 
@@ -145,9 +145,9 @@ See [`.env.example`](.env.example):
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | No | `https://google-maps-link-fixer.vercel.app` | Canonical base URL for metadata, canonical tags, `sitemap.xml`, `robots.txt`, and JSON-LD. |
-| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | No | — | Google Search Console HTML meta verification token (value of `content="..."`). |
-| `WAITLIST_WEBHOOK_URL` | No | — | Optional HTTPS webhook (Discord, Slack, Google Apps Script, Formspree, or custom JSON endpoint) to receive `/bulk` Early Access waitlist signups. |
+| `NEXT_PUBLIC_SITE_URL` | No | `https://usemapfix.com` | Canonical base URL for metadata, canonical tags, `sitemap.xml`, `robots.txt`, and JSON-LD. |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | No | — | Optional Google Search Console HTML meta verification token (value of `content="..."`). |
+| `WAITLIST_WEBHOOK_URL` | No | — | Optional HTTPS webhook (Discord, Slack, Google Apps Script, Formspree, or custom JSON endpoint) to receive `/bulk` waitlist signups. |
 | `RESEND_API_KEY` | No | — | Optional Resend API key to email waitlist signups to `WAITLIST_NOTIFY_EMAIL` (fallback if `WAITLIST_WEBHOOK_URL` is unset). |
 | `WAITLIST_NOTIFY_EMAIL` | No | — | Destination email address for Resend waitlist notifications. |
 
@@ -223,24 +223,6 @@ See [`.env.example`](.env.example):
 ```
 
 **Error Codes:** `INVALID_URL`, `UNSUPPORTED_DOMAIN`, `NOT_A_MAPS_URL`, `SHORT_LINK_NOT_FOUND`, `GOOGLE_ACCESS_DENIED`, `REDIRECT_SECURITY_REJECTED`, `REDIRECT_LOOP`, `TOO_MANY_REDIRECTS`, `TIMEOUT`, `DESTINATION_UNVERIFIED`, `RATE_LIMITED`, `UNEXPECTED_RESPONSE`, `PAYLOAD_TOO_LARGE`, `RESOLUTION_FAILED`.
-
----
-
-## Google Search Console & Vercel Setup
-
-1. **Add URL-prefix property** in [Google Search Console](https://search.google.com/search-console) for `https://google-maps-link-fixer.vercel.app/`.
-2. **Obtain the HTML meta verification token** from Search Console (copy only the `content="..."` value).
-3. **Configure the token** in Vercel → Project Settings → Environment Variables (`NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, Type: **Config**) alongside `NEXT_PUBLIC_SITE_URL=https://google-maps-link-fixer.vercel.app`.
-4. **Deploy / Redeploy** the application so the verification `<meta name="google-site-verification" ...>` tag renders in server-generated HTML.
-5. **Verify ownership** in Google Search Console.
-6. **Submit the sitemap:** `https://google-maps-link-fixer.vercel.app/sitemap.xml`.
-7. **Use URL Inspection** in Search Console to monitor individual canonical pages (`/`, `/bulk`, `/apple-maps-to-google-maps`, `/about`, `/how-to-fix-google-maps-links`, `/why-google-maps-links-are-not-opening`, `/how-to-share-direct-google-maps-links`, `/privacy`, `/terms`).
-
----
-
-## GitHub Repository Topics
-
-`google-maps`, `google-maps-link-fixer`, `google-maps-links`, `maps-app-goo-gl`, `apple-maps`, `plus-codes`, `open-location-code`, `url-converter`, `url-resolver`, `nextjs`, `typescript`, `open-source`, `utility`
 
 ---
 
